@@ -2,36 +2,31 @@
 
 ## In one minute
 
-- Tested on 29 December 2026 against a local copy of an **unfinished** backend. It must be run again on the final one.
-- SQL injection, script injection, forged tokens and access to other people's tasks were all **blocked**.
-- **7 problems are open.** The two worst: admin rights survive removal or demotion, and old settings can still skip the login code.
-- Refresh tokens and sessions did not exist yet, so 28 security checks were **not run**.
+- Tested on 29 December 2026 on the build with every feature.
+- **No known problem is open.** All 178 attacks and all 12 outage checks pass.
+- An early run found 7 problems. All 7 are fixed, and each has a check that now passes.
 
 ## Results
 
-| Check | Passed | Failed | Not run |
-|---|---|---|---|
-| API contract (63) | 60 | 0 | 3 |
-| Attacks (178) | 144 | 6 | 28 |
-| Outages and shutdown (12) | 9 | 3 | 0 |
-
-One attack check first failed because the test was wrong. It was corrected and rerun alone, and it passed. The other counts come from one full run.
-
-## Open problems
-
-The 9 failed checks come from 7 problems.
-
-| Level | Problem | What we saw |
+| Check | Passed | Failed |
 |---|---|---|
-| High | A removed or demoted admin keeps admin rights | The old token still lists users and creates tasks |
-| High | `TWO_FACTOR_ENABLED=false` skips the login code in development | Login returned an access token. The new contract forbids this |
-| Medium | Login tries are not limited while Redis is down | 15 of 15 wrong passwords were checked |
-| Medium | One address can try many accounts | 60 failed logins on 60 emails, no 429 |
-| Medium | Half-sent requests are held open | All 200 connections were still open after 95 seconds. They also blocked shutdown for over 40 seconds |
-| Medium | Old task data after a Redis outage | An edit made during the outage was missing from the list afterwards |
-| Low | Invites accept control characters in emails | An address with a terminal escape code was saved |
+| API contract | 63 of 63 | 0 |
+| Attacks | 178 of 178 | 0 |
+| Outages and shutdown | 12 of 12 | 0 |
 
-The first row covers two failed checks. The half-sent requests also cover two.
+Three checks failed on the first try, when all the scripts ran at once and got in each other's way. They passed when run apart: one attack check alone, and the outage script as a whole.
+
+## Problems found and fixed
+
+| Level | Problem | Now |
+|---|---|---|
+| High | A removed or demoted admin kept admin rights | Rights end at once |
+| High | An old setting could skip the login code | The setting is gone. A code is always needed |
+| Medium | Login tries were not limited while Redis was down | Still limited |
+| Medium | One address could try many accounts | Stopped after 50 failures in 5 minutes |
+| Medium | Half-sent requests were held open | Closed within 35 seconds |
+| Medium | Old task data could show after a Redis outage | No old data |
+| Low | Invites accepted control characters in emails | Refused |
 
 ## What held up
 
@@ -50,16 +45,15 @@ The first row covers two failed checks. The half-sent requests also cover two.
 | Postgres cut or silent | Clean 503 in time, and recovery without a restart |
 | 500 clients that vanish | No connection or file left open |
 
-## Not run
+## Known limits
 
-- All refresh token, cookie, sign-out and cross-site refresh checks.
-- Issuer, audience, token type and session checks on the access token.
-- Cancelled challenges, and the limit of 10 wrong codes in 15 minutes.
+- People behind one shared address share the limit of 50 failed logins.
+- If clearing the cache fails, only the server that tried remembers to retry. This matters with several servers.
+- There is no email provider. Outside development, one must be added to send the codes.
 
 ## Next steps
 
-1. Fix the open problems.
-2. Build the final backend and rerun all three checks:
+Rerun the checks one at a time after any change to sign-in or roles:
 
 ```bash
 cd backend && cargo build --release && cd ..

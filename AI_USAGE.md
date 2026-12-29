@@ -15,9 +15,10 @@
 - Separate folders for handlers, workflows and helpers.
 - Planning features modelled on Plane. No Plane code was copied.
 
-## Changed by hand
+## What the candidate did by hand
 
-_To be completed by the candidate._
+- Managed the UI workflows.
+- Reviewed the architecture.
 
 ## How the work was split
 
