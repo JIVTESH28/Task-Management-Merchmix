@@ -1,5 +1,5 @@
 import type { DragEndEvent, DragOverEvent, DragStartEvent } from "@dnd-kit/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Task } from "@/api/types";
 import { statusOfColumn } from "./dragSetup";
 import { dropOn, enterColumn, placeOf, samePlace, type Move } from "./placement";
@@ -21,6 +21,9 @@ export function useBoardDrag(tasks: Task[], onMove: (move: Move) => void) {
   const [heldId, setHeldId] = useState<string | null>(null);
   const [preview, setPreview] = useState<Task[] | null>(null);
   const shown = preview ?? tasks;
+
+  // The drag library keeps its listeners when the board closes during a drag. A resize makes it cancel and remove them.
+  useEffect(() => () => { window.dispatchEvent(new Event("resize")); }, []);
 
   /** Forgets the drag and shows the real list again. */
   const reset = () => {

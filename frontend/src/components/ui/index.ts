@@ -9,6 +9,7 @@ export { Icon, type IconName } from "./Icon";
 export { Input, Textarea } from "./Input";
 export { PRIORITY_LABELS, PRIORITY_OPTIONS, STATUS_LABELS, STATUS_OPTIONS, STATUSES } from "./labels";
 export { PageHeader } from "./PageHeader";
+export { Dimmed, Skeleton } from "./Skeleton";
 export { EmptyState, ErrorState, LoadingState } from "./States";
 export { PriorityTag, StatusTag } from "./Tags";
 export { ToastProvider, useToast, type ToastOptions } from "./Toast";

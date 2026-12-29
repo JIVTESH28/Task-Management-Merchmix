@@ -7,27 +7,36 @@ export interface ToastOptions {
   kind?: "info" | "error";
   /** Stays until the reader closes it. */
   keep?: boolean;
+  /** Stays when another page opens, for news that is not about the page. */
+  acrossPages?: boolean;
   /** An extra button. Pressing it also closes the pop-up. */
   action?: { label: string; onClick: () => void };
 }
 
 type Item = ToastOptions & { id: number };
 
-const SHOW_MS = { info: 6000, error: 10000 };
-const MAX_VISIBLE = 3;
+const SHOW_MS = { info: 4000, error: 10000 };
 
 const ToastContext = createContext<(options: ToastOptions) => void>(() => {});
 
 /** Returns the function that shows a pop-up: `const toast = useToast(); toast({ title })`. */
 export const useToast = () => useContext(ToastContext);
 
-/** Holds the pop-ups and shows the newest few at the bottom right. */
-export function ToastProvider({ children }: { children: ReactNode }) {
+/**
+ * Holds the pop-ups and shows them at the bottom right: at most the newest message and the newest error.
+ * A new `page` value clears those that belong to the page before.
+ */
+export function ToastProvider({ page = "", children }: { page?: string; children: ReactNode }) {
   const [items, setItems] = useState<Item[]>([]);
+  const [shownPage, setShownPage] = useState(page);
+  if (page !== shownPage) {
+    setShownPage(page);
+    setItems((current) => current.filter(({ acrossPages }) => acrossPages));
+  }
   const nextId = useRef(0);
   const toast = useCallback((options: ToastOptions) => {
     const id = nextId.current++;
-    setItems((current) => [...current, { ...options, id }].slice(-MAX_VISIBLE));
+    setItems((current) => [...current.filter(({ kind = "info" }) => kind !== (options.kind ?? "info")), { ...options, id }]);
   }, []);
   const close = useCallback((id: number) => setItems((current) => current.filter((item) => item.id !== id)), []);
 

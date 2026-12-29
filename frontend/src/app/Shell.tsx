@@ -1,9 +1,11 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Suspense } from "react";
 import { NavLink, Outlet, useLocation } from "react-router";
 import type { User } from "@/api/types";
 import { Logo } from "@/components/Logo";
-import { Button, ErrorBoundary, Icon, LoadingState, useSubmit, type IconName } from "@/components/ui";
+import { Button, ErrorBoundary, Icon, Skeleton, useSubmit, type IconName } from "@/components/ui";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
+import { preloadPage } from "./pages";
 import { useSession } from "./session";
 import styles from "./Shell.module.css";
 
@@ -35,7 +37,7 @@ export function Shell() {
         <div className={styles.top}><NotificationBell /></div>
         <main className={styles.page}>
           <ErrorBoundary resetKey={pathname}>
-            <Suspense fallback={<LoadingState label="Loading page" />}><Outlet /></Suspense>
+            <Suspense fallback={<Skeleton variant="cards" label="Loading page" />}><Outlet /></Suspense>
           </ErrorBoundary>
         </main>
       </div>
@@ -45,10 +47,11 @@ export function Shell() {
 
 /** Links to the pages the role may open. */
 function Menu({ role }: { role: User["role"] }) {
+  const client = useQueryClient();
   return (
     <nav className={styles.menu} aria-label="Main">
       {MENU.filter(({ adminOnly }) => !adminOnly || role === "admin").map(({ to, label, icon }) => (
-        <NavLink key={to} to={to}><Icon name={icon} /><span>{label}</span></NavLink>
+        <NavLink key={to} to={to} onPointerEnter={() => preloadPage(to, client)} onFocus={() => preloadPage(to, client)}><Icon name={icon} /><span>{label}</span></NavLink>
       ))}
     </nav>
   );

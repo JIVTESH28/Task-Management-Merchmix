@@ -98,11 +98,11 @@ Status: ✅ checked, 🔨 being built, ⏳ not started
 
 | Feature | Test | API | Screen |
 |---|---|---|---|
-| Kanban board with drag and drop | Drag by mouse and keyboard, order survives a reload | 🔨 | 🔨 |
+| Kanban board with drag and drop | Drag by mouse and keyboard, order survives a reload | ✅ | ✅ |
 | Table view | Same tasks as the board | 🔨 | 🔨 |
 | Start date, due date, overdue flag | Due before start gives 400 | 🔨 | 🔨 |
-| Subtasks | Progress count is right, one level only | 🔨 | 🔨 |
-| Linked tasks | Blocks and blocked-by show on both tasks | 🔨 | 🔨 |
+| Subtasks | Progress count is right, one level only | ✅ | ✅ |
+| Linked tasks | Blocks and blocked-by show on both tasks | ✅ | ✅ |
 | Teams and boards | Staff see only their own teams | 🔨 | 🔨 |
 | Onboarding by invite link | Works once, expires after 7 days | 🔨 | 🔨 |
 | Progress charts | Numbers match the database | 🔨 | 🔨 |
@@ -117,6 +117,22 @@ Status: ✅ checked, 🔨 being built, ⏳ not started
 | React hooks follow the rules | Lint with zero warnings | 🔨 |
 | Clear errors, and safe retries for reads only | Network down, timeout, 401, 403, 404, 429, 503 | 🔨 |
 | Redis or Postgres goes away and comes back | The app recovers without a restart | 🔨 |
+
+## 11. Calendar, time and performance (added on request)
+
+| Feature | Test | API | Screen |
+|---|---|---|---|
+| Calendar, with past months and finished work | Tasks land on the right days | 🔨 | 🔨 |
+| Roadmap timeline | Bars match start and due dates | 🔨 | 🔨 |
+| Time tracker: start, stop, add by hand | One running timer per person | 🔨 | 🔨 |
+| Task history | Every change is listed with who and when | 🔨 | 🔨 |
+| Performance by team and by person | Numbers match the database, staff see only their own | 🔨 | 🔨 |
+| Accomplishments list | Finished tasks, on time or late | 🔨 | 🔨 |
+| Admin adds statuses such as "In test" or "Retry" | New column on every board, charts include it | 🔨 | 🔨 |
+| Pie and bar charts for status and priority | Shares add up to the total | 🔨 | 🔨 |
+| Burndown chart by team and by person | Matches the database day by day | 🔨 | 🔨 |
+| Skeleton loaders | Shown while loading, no jump when data arrives | Not needed | 🔨 |
+| Demo data for screenshots | Separate database, never the live one | 🔨 | Not needed |
 
 ## Next steps
 

@@ -5,7 +5,7 @@ import type { Board as BoardInfo, Task } from "@/api/types";
 import { useSession } from "@/app/session";
 import { NewTaskButton } from "@/components/tasks/NewTaskButton";
 import { TaskTable } from "@/components/tasks/TaskTable";
-import { Button, Card, EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui";
+import { Button, Card, Dimmed, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 import { Board } from "./Board";
 import { BoardToolbar } from "./BoardToolbar";
 import { NewBoardDialog } from "./NewBoardDialog";
@@ -24,7 +24,7 @@ export function OpenBoard({ boards, boardId }: { boards: BoardInfo[]; boardId: s
   const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
   const view = useBoardView();
-  const { data, error, refetch } = useBoardTasks(boardId, view.filter);
+  const { data, error, refetch, isPlaceholderData } = useBoardTasks(boardId, view.filter);
   const { tasks, move } = useBoardMoves(boardId, view.filter, data?.tasks ?? NO_TASKS);
   const filtered = view.filter.person !== null || view.filter.priority !== null;
 
@@ -43,10 +43,12 @@ export function OpenBoard({ boards, boardId }: { boards: BoardInfo[]; boardId: s
       />
       <BoardToolbar boards={boards} boardId={boardId} onBoard={open} isAdmin={isAdmin} view={view} />
       {error && !data && <ErrorState error={error} onRetry={() => void refetch()} />}
-      {!error && !data && <LoadingState label="Loading board" />}
+      {!error && !data && <Skeleton variant="board" label="Loading board" />}
       {data && tasks.length === 0 && <NothingHere filtered={filtered} isAdmin={isAdmin} />}
-      {tasks.length > 0 && view.isTable && <Card><TaskTable tasks={tasks} showAssignee /></Card>}
-      {tasks.length > 0 && !view.isTable && <Board tasks={tasks} onMove={move} />}
+      <Dimmed when={isPlaceholderData}>
+        {tasks.length > 0 && view.isTable && <Card><TaskTable tasks={tasks} showAssignee /></Card>}
+        {tasks.length > 0 && !view.isTable && <Board tasks={tasks} onMove={move} />}
+      </Dimmed>
       <Outlet />
       {creating && <NewBoardDialog onClose={() => setCreating(false)} onCreated={open} />}
     </>

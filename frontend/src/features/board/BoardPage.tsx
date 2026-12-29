@@ -1,6 +1,6 @@
 import { Navigate, useParams } from "react-router";
 import { useBoards } from "@/api/boards";
-import { EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui";
+import { EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 import { OpenBoard } from "./OpenBoard";
 
 /** Loads the boards and opens the one in the address, or the first one. */
@@ -14,7 +14,7 @@ export function BoardPage() {
       <PageHeader title="Board" />
       {boards && <EmptyState title="No boards yet" text="Boards of your teams will show up here." />}
       {!boards && error && <ErrorState error={error} onRetry={() => void refetch()} />}
-      {!boards && !error && <LoadingState label="Loading boards" />}
+      {!boards && !error && <Skeleton variant="board" label="Loading boards" />}
     </>
   );
 }

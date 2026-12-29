@@ -42,10 +42,22 @@ pub fn email(value: &str) -> AppResult<String> {
     let well_formed = email.split_once('@').is_some_and(|(local, domain)| {
         !local.is_empty() && !domain.is_empty() && !domain.contains('@')
     });
-    if !well_formed || email.chars().any(|c| c.is_whitespace() || c.is_control()) {
+    if !well_formed || email.chars().any(is_unseen) {
         return Err(invalid("Enter a valid email address."));
     }
     Ok(email)
+}
+
+/// Reports whether a character is a space, a control code or an invisible formatting mark.
+///
+/// Formatting marks can hide or reorder text wherever the email is shown.
+fn is_unseen(character: char) -> bool {
+    character.is_whitespace()
+        || character.is_control()
+        || matches!(character,
+            '\u{ad}' | '\u{61c}' | '\u{180e}' | '\u{200b}'..='\u{200f}'
+            | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}'
+            | '\u{e0000}'..='\u{e007f}')
 }
 
 /// Accepts a non-empty password up to the length limit.
@@ -169,6 +181,8 @@ mod tests {
             "a\0@b",
             "a\x1b[31m@b.c",
             "a@b\u{9b}.c",
+            "a\u{202e}b@c.d",
+            "a@b\u{200b}.c",
             &long,
         ] {
             assert!(email(value).is_err(), "{value:?}");

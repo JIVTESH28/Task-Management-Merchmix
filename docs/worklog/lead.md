@@ -20,3 +20,4 @@
 - Open bug: reopening a done task can leave it with someone who is no longer in the team. Sent to the core backend agent.
 - 11:23: UI is up on 5174 and calls the real API. Seed data checked: 2 users, safe to repeat, passwords hashed.
 - Happy path passes in Chrome against the real API, with nothing mocked. Attack tests on the finished build: 174 of 178. The four failures are being fixed.
+- UI agent checked subtasks, links, description editing and keyboard drag on the live app. All pass. Skeleton loaders are in.

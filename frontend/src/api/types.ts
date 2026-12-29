@@ -1,5 +1,8 @@
 export type Role = "admin" | "staff";
-export type Status = "todo" | "in_progress" | "in_review" | "done";
+/** The key of a status. The names and order come from GET /statuses. */
+export type Status = string;
+export type StatusCategory = "todo" | "active" | "done";
+export interface StatusInfo { key: Status; name: string; category: StatusCategory; position: number; built_in: boolean }
 export type Priority = "low" | "medium" | "high";
 export type LinkKind = "blocks" | "relates_to" | "duplicates";
 export type Relation = LinkKind | "blocked_by" | "duplicated_by";
@@ -40,3 +43,21 @@ export interface Progress {
 export interface TaskPage { tasks: Task[]; total: number }
 export interface BoardTasks { board: Board; tasks: Task[]; truncated: boolean }
 export interface NotificationList { notifications: Notification[]; unread_count: number }
+
+export interface TimeEntry {
+  id: string; task_id: string; task_title: string; user_name: string; source: "timer" | "manual";
+  work_date: string; started_at: string | null; minutes: number | null; note: string; created_at: string;
+}
+export interface TaskTime { entries: TimeEntry[]; total_minutes: number }
+export type EventKind = "created" | "status" | "priority" | "assignee" | "dates" | "details";
+export interface TaskEvent { id: string; kind: EventKind; from: string | null; to: string | null; actor_name: string | null; created_at: string }
+export interface Calendar { tasks: Task[]; days: { date: string; completed: number; minutes: number }[]; truncated: boolean }
+interface Results { assigned: number; completed: number; on_time: number; late: number; overdue: number; minutes: number }
+export interface TeamResults extends Results { id: string; name: string; members: number | null }
+export interface PersonResults extends Results { email: string; full_name: string }
+export interface Performance { teams: TeamResults[]; people: PersonResults[] }
+export interface Accomplishment {
+  task: TaskRef; team_name: string; board_name: string; completed_at: string; on_time: boolean | null; minutes: number;
+}
+export interface Accomplishments { items: Accomplishment[]; total: number }
+export interface Burndown { days: { date: string; remaining: number; added: number; completed: number }[] }

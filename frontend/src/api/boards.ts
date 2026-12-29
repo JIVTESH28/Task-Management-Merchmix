@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { request } from "./client";
 import { BOARD_TASKS, BOARDS } from "./taskCache";
 import type { Board, BoardTasks, Priority, Status, Task } from "./types";
@@ -21,11 +21,14 @@ function filterQuery({ person, priority }: BoardFilter): string {
 /** Builds the cache key of one board's tasks under a filter. */
 export const boardTasksKey = (boardId: string, { person, priority }: BoardFilter) => [...BOARD_TASKS, boardId, person, priority];
 
-/** Loads the boards the signed-in user can open. */
-export const useBoards = () => useQuery({
+/** Describes the query for the boards the signed-in user can open. */
+export const boardList = queryOptions({
   queryKey: [...BOARDS, "list"],
   queryFn: ({ signal }) => request<{ boards: Board[] }>("GET", "/boards", undefined, signal).then((data) => data.boards),
 });
+
+/** Loads the boards the signed-in user can open. */
+export const useBoards = () => useQuery(boardList);
 
 /** Loads a board with its tasks in column order. Skipped while the ID is empty. */
 export const useBoardTasks = (boardId: string, filter: BoardFilter) => useQuery({

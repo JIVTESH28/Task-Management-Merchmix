@@ -1,20 +1,16 @@
 import { Suspense } from "react";
-import { Route, Routes } from "react-router";
-import { ErrorBoundary, LoadingState, ToastProvider } from "@/components/ui";
+import { Route, Routes, useLocation } from "react-router";
+import { ErrorBoundary, Skeleton, ToastProvider } from "@/components/ui";
 import { LoginPage } from "@/features/auth/LoginPage";
 import { BoardPage } from "@/features/board/BoardPage";
 import { AllTasksPage } from "@/features/tasks/AllTasksPage";
 import { MyTasksPage } from "@/features/tasks/MyTasksPage";
 import { TaskPanel } from "@/features/tasks/TaskPanel";
 import { RequireAdmin, RequireUser, StartPage } from "./guards";
-import { lazyPage } from "./lazyPage";
 import { NotFoundPage } from "./NotFoundPage";
+import { AcceptInvitePage, ReportsPage, TeamsPage } from "./pages";
 import { useSession } from "./session";
 import { Shell } from "./Shell";
-
-const ReportsPage = lazyPage(() => import("@/features/reports/ReportsPage"));
-const TeamsPage = lazyPage(() => import("@/features/teams/TeamsPage"));
-const AcceptInvitePage = lazyPage(() => import("@/features/invites/AcceptInvitePage"));
 
 /** The task panel route, nested in every page that lists tasks. */
 const taskPanel = <Route path="task/:taskId" element={<TaskPanel />} />;
@@ -22,8 +18,9 @@ const taskPanel = <Route path="task/:taskId" element={<TaskPanel />} />;
 /** All routes. Everything on screen, pop-ups included, starts afresh when the user changes. */
 export function App() {
   const { user } = useSession();
+  const [, page] = useLocation().pathname.split("/");
   return (
-    <ToastProvider key={user?.id ?? "guest"}>
+    <ToastProvider key={user?.id ?? "guest"} page={page}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/invite" element={<InviteRoute />} />
@@ -50,7 +47,7 @@ export function App() {
 function InviteRoute() {
   return (
     <ErrorBoundary>
-      <Suspense fallback={<LoadingState label="Loading page" />}><AcceptInvitePage /></Suspense>
+      <Suspense fallback={<Skeleton variant="panel" label="Loading page" />}><AcceptInvitePage /></Suspense>
     </ErrorBoundary>
   );
 }

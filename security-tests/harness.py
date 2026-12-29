@@ -1,5 +1,6 @@
 """Shared tools for the API, security and load checks: servers, HTTP, tokens, SQL and results."""
 
+import urllib.parse
 import base64
 import concurrent.futures
 import hashlib
@@ -61,6 +62,47 @@ def ensure_database():
                            capture_output=True, text=True, check=True).stdout.strip()
     if not found:
         subprocess.run(base + [f'CREATE DATABASE "{DB_NAME}"'], check=True)
+
+
+class AddressCounterReset:
+    """Keeps the failed-login counter of the test address at zero while in use.
+
+    All cases share one address, so together they would reach its limit.
+    """
+
+    def __init__(self):
+        """Reads the address of the test Redis database."""
+        self.url = urllib.parse.urlparse(REDIS_URL)
+        self.stopped = threading.Event()
+        self.thread = threading.Thread(target=self.work, daemon=True)
+
+    def work(self):
+        """Deletes the counter about 20 times a second until stopped."""
+        script = "for _, k in ipairs(redis.call('KEYS', '*login-failures:*')) do redis.call('DEL', k) end return 1"
+        with socket.create_connection((self.url.hostname, self.url.port), timeout=5) as connection:
+            self.send(connection, "SELECT", self.url.path.strip("/") or "0")
+            while True:
+                self.send(connection, "EVAL", script, "0")
+                if self.stopped.wait(0.05):
+                    return
+
+    @staticmethod
+    def send(connection, *words):
+        """Sends one Redis command and fails on an error answer."""
+        parts = "".join(f"${len(word.encode())}\r\n{word}\r\n" for word in words)
+        connection.sendall(f"*{len(words)}\r\n{parts}".encode())
+        answer = connection.recv(4096)
+        assert not answer.startswith(b"-"), answer
+
+    def __enter__(self):
+        """Starts clearing the counter."""
+        self.thread.start()
+        return self
+
+    def __exit__(self, *_):
+        """Clears the counter once more and stops."""
+        self.stopped.set()
+        self.thread.join()
 
 
 class Reply:
@@ -414,13 +456,21 @@ class Suite:
         self.results.append((group, name, outcome, detail, time.perf_counter() - started))
 
     def run(self, workers=6, only=None):
-        """Runs shared cases in parallel, then the ones that need a quiet server. Returns the exit code."""
+        """Runs shared cases in parallel, then the ones that need a quiet server. Returns the exit code.
+
+        Cases marked `counts_address` run last, with the address counter left alone.
+        """
         chosen = [case for case in self.cases if not only or only in f"{case[0]} {case[1]}"]
-        with concurrent.futures.ThreadPoolExecutor(workers) as pool:
-            list(pool.map(self.run_one, [case for case in chosen if not case[3]]))
-        for case in chosen:
-            if case[3]:
-                self.run_one(case)
+        counting = [case for case in chosen if getattr(case[4], "counts_address", False)]
+        others = [case for case in chosen if case not in counting]
+        with AddressCounterReset():
+            with concurrent.futures.ThreadPoolExecutor(workers) as pool:
+                list(pool.map(self.run_one, [case for case in others if not case[3]]))
+            for case in others:
+                if case[3]:
+                    self.run_one(case)
+        for case in counting:
+            self.run_one(case)
         return self.report()
 
     def report(self):

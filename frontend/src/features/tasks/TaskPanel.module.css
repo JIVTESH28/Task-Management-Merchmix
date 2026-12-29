@@ -1,4 +1,5 @@
 .panel {
+  animation: slide-in 150ms ease-out;
   position: fixed;
   top: var(--topbar);
   right: 0;
@@ -212,5 +213,12 @@
 
   .addLink {
     grid-template-columns: 1fr;
+  }
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateX(32px);
+    opacity: 0;
   }
 }

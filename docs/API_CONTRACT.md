@@ -30,7 +30,7 @@ Every error has the same shape:
 ## Types
 
 - `role`: `admin` or `staff`
-- `status`: `todo`, `in_progress`, `in_review`, `done`
+- `status`: the key of a status. Always there: `todo`, `in_progress`, `in_review`, `done`. Admins can add more, see "Statuses and burndown"
 - `priority`: `low`, `medium`, `high`
 - `Task`: `{ id, title, description, status, priority, assigned_to, assigned_to_name, board_id, parent_id, start_date, due_date, completed_at, position, subtask_count, subtasks_done, created_at, updated_at }`. `assigned_to` is an email or null. Dates are `YYYY-MM-DD` or null.
 - `Team`: `{ id, name, member_count }`. `Board`: `{ id, team_id, team_name, name }`.
@@ -168,3 +168,60 @@ There are three, and each has one job.
 - A missing, unknown, expired or revoked token gives 401 `unauthorized` and clears the cookie.
 - Tokens are never put in a URL, a log or a response body, except the access token in the two bodies above.
 - CORS allows credentials for the listed origins only, never `*`.
+
+# Calendar, time, history and performance
+
+| Route | Access | Request | Success |
+|---|---|---|---|
+| `GET /timer` | signed in | | 200 `{entry: TimeEntry or null}`, the caller's running timer |
+| `POST /tasks/{id}/timer` | admin, or the assignee | no body | 201 `TimeEntry`. Saves and stops the caller's other running timer first |
+| `POST /timer/stop` | signed in | `{note?}` | 200 `TimeEntry`. 404 when nothing is running |
+| `GET /tasks/{id}/time` | admin: everyone's. assignee: own | | 200 `{entries: [TimeEntry], total_minutes}`, newest first, at most 200 |
+| `POST /tasks/{id}/time` | admin, or the assignee | `{work_date, minutes, note?}` | 201 `TimeEntry` |
+| `DELETE /time/{id}` | admin, or its owner | | 204 |
+| `GET /tasks/{id}/history` | admin, or the assignee | | 200 `{events: [{id, kind, from, to, actor_name, created_at}]}`, newest first, at most 200 |
+| `GET /calendar?from=&to=&team_id=&board_id=&assignee_email=` | admin: all. staff: own | at most 366 days | 200 `{tasks: [Task], days: [{date, completed, minutes}], truncated}` |
+| `GET /reports/performance?from=&to=&team_id=` | admin: all. staff: own numbers | at most 366 days | 200, see below |
+| `GET /reports/accomplishments?from=&to=&team_id=&assignee_email=&limit=&offset=` | admin: all. staff: own | limit 1 to 100 | 200 `{items: [{task: TaskRef, team_name, board_name, completed_at, on_time, minutes}], total}`, newest first |
+
+- `TimeEntry`: `{ id, task_id, task_title, user_name, source, work_date, started_at, minutes, note, created_at }`. `source` is `timer` or `manual`. `minutes` is null while running.
+- `/calendar` returns tasks whose start-to-due range touches the period, or that were finished in it, at most 1,000. A task with one date counts on that day. `days` has only days with something in them. The roadmap uses this route too.
+
+`GET /reports/performance`:
+
+```json
+{
+  "teams": [{ "id": "...", "name": "General", "members": 2, "assigned": 5, "completed": 3, "on_time": 2, "late": 1, "overdue": 1, "minutes": 480 }],
+  "people": [{ "email": "...", "full_name": "...", "assigned": 5, "completed": 3, "on_time": 2, "late": 1, "overdue": 1, "minutes": 480 }]
+}
+```
+
+- `completed`, `on_time`, `late` and `minutes` count the period. `assigned` and `overdue` are as of now.
+- `late` means finished after the due date. `on_time` means on or before it. A finished task without a due date is in neither, and `on_time` is null in accomplishments.
+- With `team_id`, people are that team's members, and their numbers cover that team's boards only.
+- Staff get only themselves in `people`, and their own numbers in `teams`, with `members` as null.
+- A timer runs for at most 12 hours. After that it is saved as 12 hours. Timer time is rounded up to a full minute.
+- `work_date` cannot be in the future (one day of slack for time zones). All other dates are in UTC.
+- Each change to a task writes its history in the same transaction. A PATCH that changes nothing writes nothing. Moving within a column writes nothing.
+- `from` and `to` in history are the plain old and new values: status, priority, person's name, or `start / due`. For `details` both are null.
+- Losing a task (reassigned) stops and saves the old assignee's running timer on it.
+
+# Statuses and burndown
+
+Four statuses are always there. Admins can add more, such as "In test" or "Retry". They are shared by all boards, so charts can compare teams.
+
+| Route | Access | Request | Success |
+|---|---|---|---|
+| `GET /statuses` | signed in | | 200 `{statuses: [Status]}`, in board order |
+| `POST /statuses` | admin | `{name, category}` | 201 `Status`. Placed after the last status of its category |
+| `PATCH /statuses/{key}` | admin | `{name?, before_key?}` | 200 `Status`. `before_key` null moves it to the end |
+| `DELETE /statuses/{key}` | admin | | 204. 409 for the four built-in ones, or while tasks use it |
+| `GET /reports/burndown?from=&to=&team_id=&board_id=&assignee_email=` | admin: all. staff: own tasks only | at most 366 days | 200 `{days: [{date, remaining, added, completed}]}`, no gaps |
+
+- `Status`: `{ key, name, category, position, built_in }`.
+- `category`: `todo`, `active` or `done`. It cannot be changed later. Built in: `todo` is `todo`, `in_progress` and `in_review` are `active`, `done` is `done`.
+- `key` is made from the name once (`in_test`) and never changes. Names are 1 to 40 characters and unique, ignoring case. At most 12 statuses.
+- Everywhere this contract says a task is done, it means its status has the category `done`.
+- `by_status` in reports has every status key, with 0 where empty. Boards are ordered by status position, then task position.
+- An unknown status in a request gives 400.
+- `remaining` is the number of open tasks at the end of that day, in UTC. A task counts from the day it was created until the day it was finished. Reopened tasks count as open the whole time, and deleted tasks are left out.

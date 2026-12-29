@@ -1,7 +1,7 @@
 import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useTaskDetail } from "@/api/tasks";
-import { ErrorState, Icon, LoadingState, useReturnFocus } from "@/components/ui";
+import { ErrorState, Icon, Skeleton, useReturnFocus } from "@/components/ui";
 import { DeleteTask } from "./DeleteTask";
 import { TaskContent } from "./TaskContent";
 import styles from "./TaskPanel.module.css";
@@ -18,7 +18,7 @@ export function TaskPanel() {
   return (
     <Panel taskId={taskId} onClose={close} actions={data && <DeleteTask task={data.task} onDeleted={close} />}>
       {error && !data && <ErrorState error={error} onRetry={() => void refetch()} />}
-      {!error && !data && <LoadingState label="Loading task" />}
+      {!error && !data && <Skeleton variant="panel" label="Loading task" />}
       {data && <TaskContent key={taskId} detail={data} />}
     </Panel>
   );

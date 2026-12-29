@@ -1,4 +1,5 @@
 .dialog {
+  animation: rise 150ms ease-out;
   width: min(480px, calc(100% - 32px));
   max-width: none;
   max-height: calc(100dvh - 32px);
@@ -21,5 +22,12 @@
 @media (max-width: 480px) {
   .dialog {
     padding: var(--space-5);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
   }
 }

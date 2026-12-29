@@ -16,9 +16,10 @@ export function useArrivals(notifications: Notification[] | undefined) {
     seen.current = new Set([...(known ?? []), ...notifications.map(({ id }) => id)]);
     const fresh = known ? notifications.filter(({ id, read }) => !read && !known.has(id)) : [];
     if (fresh.length === 0) return;
-    toast(fresh.length === 1
+    const news = fresh.length === 1
       ? { title: "New notification", text: fresh[0].message }
-      : { title: `${fresh.length} new notifications`, text: "Open the bell to see them." });
+      : { title: `${fresh.length} new notifications`, text: "Open the bell to see them." };
+    toast({ ...news, acrossPages: true });
     refreshTasks(client);
   }, [notifications, toast, client]);
 }

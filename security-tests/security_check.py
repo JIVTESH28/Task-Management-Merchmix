@@ -354,6 +354,9 @@ def password_spraying():
     assert 429 in statuses, "60 failed logins from one address on 60 emails were never limited"
 
 
+password_spraying.counts_address = True
+
+
 @case("Password overload", "Unknown and known emails take the same time", alone=True)
 def login_timing():
     """Compares medians of wrong logins."""

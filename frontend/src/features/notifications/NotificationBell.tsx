@@ -1,7 +1,7 @@
 import { useId, useRef } from "react";
 import { Link } from "react-router";
 import { useMarkRead, useNotifications } from "@/api/notifications";
-import { Button, Icon, useErrorToast } from "@/components/ui";
+import { Button, Icon, Skeleton, useErrorToast } from "@/components/ui";
 import styles from "./NotificationBell.module.css";
 import { useArrivals } from "./useArrivals";
 
@@ -37,7 +37,7 @@ export function NotificationBell() {
         {isError && !data && (
           <p className={styles.mute}>We could not load these. <button type="button" onClick={() => void refetch()}>Try again</button></p>
         )}
-        {!isError && !data && <p className={styles.mute}>Loading</p>}
+        {!isError && !data && <Skeleton variant="list" label="Loading notifications" />}
         {data?.notifications.length === 0 && <p className={styles.mute}>Nothing new.</p>}
         <ul>
           {data?.notifications.map((item) => (

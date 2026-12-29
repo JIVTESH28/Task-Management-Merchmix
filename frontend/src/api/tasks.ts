@@ -23,12 +23,14 @@ export const useMyTasks = () => useQuery({
   queryFn: ({ signal }) => request<MyTasks>("GET", "/tasks/view-my-tasks", undefined, signal),
 });
 
-/** Loads one page of all tasks, counted from 0. Keeps the old page on screen while the next loads. */
-export const useTaskPage = (page: number) => useQuery({
+/** Describes the query for one page of all tasks, counted from 0. */
+export const taskPage = (page: number) => queryOptions({
   queryKey: [...TASK_PAGES, page],
   queryFn: ({ signal }) => request<TaskPage>("GET", `/tasks?limit=${PAGE_SIZE}&offset=${page * PAGE_SIZE}`, undefined, signal),
-  placeholderData: keepPreviousData,
 });
+
+/** Loads one page of all tasks. Keeps the old page on screen while the next loads. */
+export const useTaskPage = (page: number) => useQuery({ ...taskPage(page), placeholderData: keepPreviousData });
 
 /** Describes the query for one task with its parent, subtasks and links. */
 export const taskDetail = (id: string) => queryOptions({

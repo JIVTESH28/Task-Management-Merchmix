@@ -382,7 +382,8 @@ async fn logs_hold_no_tokens_or_hashes(db: PgPool) {
         .with_ansi(false)
         .with_writer(logs.clone())
         .finish();
-    let _guard = tracing::subscriber::set_default(subscriber);
+    // Tests share log call sites, so only a subscriber for the whole process sees every event.
+    tracing::subscriber::set_global_default(subscriber).unwrap();
 
     let app = TestApp::seeded(db.clone()).await;
     let (access, first, _) = app.sign_in(BOND, BOND_PASSWORD).await;
