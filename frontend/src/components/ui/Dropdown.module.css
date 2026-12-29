@@ -1,0 +1,83 @@
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--text);
+  text-align: left;
+}
+
+.trigger:hover:not(:disabled) {
+  background: var(--soft);
+}
+
+.trigger:disabled {
+  background: var(--soft);
+  color: var(--mute);
+  cursor: not-allowed;
+}
+
+.trigger[aria-expanded="true"] {
+  border-color: var(--ink);
+}
+
+.trigger > span,
+.menu button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menu {
+  position: fixed;
+  inset: auto;
+  max-width: calc(100vw - 16px);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: inherit;
+  box-shadow: var(--shadow-pop);
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  font-size: var(--text);
+  text-align: left;
+}
+
+.menu button:hover,
+.menu button:focus-visible {
+  background: var(--soft);
+}
+
+.menu button:focus-visible {
+  outline-offset: -2px;
+}
+
+.menu button[aria-selected="true"] {
+  font-weight: 600;
+}
+
+.none {
+  padding: var(--space-3);
+  color: var(--mute);
+  font-size: var(--text-m);
+}

@@ -5,3 +5,6 @@ node_modules/
 dist/
 load-tests/results/
 *.docx
+.pnpm-store/
+test-results/
+playwright-report/

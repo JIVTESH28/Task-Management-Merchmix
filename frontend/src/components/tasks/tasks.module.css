@@ -1,0 +1,174 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.table th {
+  color: var(--mute);
+  font-size: var(--text-s);
+  font-weight: 500;
+  text-align: left;
+}
+
+.table th,
+.table td {
+  padding: var(--space-4) var(--space-3);
+  border-bottom: 1px solid var(--line);
+}
+
+.table th:first-child,
+.table td:first-child {
+  padding-left: var(--space-6);
+}
+
+.table th:last-child,
+.table td:last-child {
+  padding-right: var(--space-6);
+}
+
+.table tbody tr:last-child td {
+  border: 0;
+}
+
+.chosen td {
+  background: var(--soft);
+}
+
+.check {
+  width: 54px;
+}
+
+.check input {
+  display: block;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--ink);
+}
+
+.priority {
+  width: 110px;
+}
+
+th.status {
+  width: 180px;
+}
+
+th.wide {
+  width: 150px;
+}
+
+.title {
+  font-weight: 500;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.title:hover {
+  text-decoration: underline;
+}
+
+.description {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: var(--text-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.narrow {
+  display: none;
+}
+
+.mute {
+  color: var(--mute);
+}
+
+.due {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: var(--text-s);
+}
+
+.due[data-mark="overdue"] {
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.due[data-mark="soon"] {
+  padding: 0 7px;
+  border: 1px solid var(--ink);
+  border-radius: 6px;
+}
+
+.due strong {
+  font-weight: 600;
+}
+
+.form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 760px) {
+  .table th,
+  .table td {
+    padding: 14px var(--space-2);
+  }
+
+  .table th:first-child,
+  .table td:first-child {
+    padding-left: var(--space-4);
+  }
+
+  .table th:last-child,
+  .table td:last-child {
+    padding-right: var(--space-4);
+  }
+
+  .wide,
+  .description,
+  .table[data-selectable] .status {
+    display: none;
+  }
+
+  .narrow {
+    display: block;
+    margin-top: var(--space-1);
+  }
+
+  .check {
+    width: 42px;
+  }
+
+  .priority {
+    width: 84px;
+  }
+
+  th.status {
+    width: 146px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}

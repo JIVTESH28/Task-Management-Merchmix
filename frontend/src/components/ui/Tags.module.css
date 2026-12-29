@@ -1,0 +1,23 @@
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  font-size: var(--text-s);
+  white-space: nowrap;
+}
+
+.low {
+  background: var(--surface);
+}
+
+.medium {
+  border-color: #e4e4e4;
+  background: #e4e4e4;
+}
+
+.high {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}

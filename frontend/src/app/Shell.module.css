@@ -1,0 +1,169 @@
+.shell {
+  display: flex;
+  height: 100dvh;
+}
+
+.side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 224px;
+  padding: var(--space-5) var(--space-4) var(--space-6);
+  overflow-y: auto;
+  border-right: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.logo {
+  padding: 0 var(--space-3) 28px;
+}
+
+.menu {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  color: var(--mute);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menu a:hover,
+.menu a[aria-current] {
+  background: var(--soft);
+  color: var(--ink);
+}
+
+.who {
+  margin-top: auto;
+  padding: var(--space-5) var(--space-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.who p {
+  overflow-wrap: anywhere;
+}
+
+.who p span {
+  display: block;
+  color: var(--mute);
+  font-size: var(--text-m);
+}
+
+.who button {
+  margin: var(--space-2) 0 0 calc(-1 * var(--space-3));
+  padding: 0 var(--space-3);
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  overflow: auto;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--topbar);
+  padding: 0 var(--space-8);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 1320px;
+  padding: var(--space-8) var(--space-8) 128px;
+}
+
+@media (max-width: 760px) {
+  .shell {
+    display: block;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .side {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    width: auto;
+    padding: 0;
+    overflow: visible;
+    border: 0;
+  }
+
+  .logo {
+    padding: 0 var(--space-4);
+  }
+
+  .who {
+    height: 57px;
+    margin: 0;
+    padding: 6px 68px 0 0;
+    border: 0;
+  }
+
+  .who p {
+    display: none;
+  }
+
+  .who button {
+    margin: 0;
+  }
+
+  .menu {
+    display: flex;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 0;
+    padding: 0 var(--space-2) 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 50px;
+    padding: 0 2px;
+    font-size: 12px;
+  }
+
+  .main {
+    display: block;
+    overflow: visible;
+  }
+
+  .top {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 57px;
+    padding: 0 var(--space-4);
+    border: 0;
+    background: none;
+  }
+
+  .page {
+    gap: var(--space-5);
+    padding: var(--space-5) var(--space-4) 128px;
+  }
+}

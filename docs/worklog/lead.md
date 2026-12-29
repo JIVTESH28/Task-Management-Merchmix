@@ -8,3 +8,15 @@
 - Reworked the mockup after review: fuller login page, more padding, custom dropdowns, pop-ups at the bottom right.
 - Took the 2FA screen out of the mockup. The API work for 2FA is unchanged until a final decision.
 - Replaced the checklist with `docs/TASK_PLAN.md`.
+- Scope grew: kanban, dates, subtasks, links, teams, boards, invites and progress charts, modelled on Plane. No Plane code is used (AGPL-3.0).
+- Wrote the shared database migration and tested it in a throwaway database. Wrote `docs/FLOWS.md`.
+- Set up the React base. It builds.
+- `pnpm` could not write to its global folder (owned by root), so this project uses `frontend/.pnpm-store`.
+- Five agents now work in parallel: backend core, backend teams and reports, testing, UI core, UI planning screens.
+- Wrote `docs/ARCHITECTURE.md`: folder layout, layer rules, and error and retry rules. Sent it to all five agents.
+- 2FA approved: always on, no off switch. Added the access, refresh and challenge token rules to the contract.
+- Wrote `docs/UI_TEST.md`: happy path, every control, DevTools checks and a failure log.
+- Teams, invites and reports are merged. 23 API tests passed before the sign-in change. They must run again after it.
+- Open bug: reopening a done task can leave it with someone who is no longer in the team. Sent to the core backend agent.
+- 11:23: UI is up on 5174 and calls the real API. Seed data checked: 2 users, safe to repeat, passwords hashed.
+- Happy path passes in Chrome against the real API, with nothing mocked. Attack tests on the finished build: 174 of 178. The four failures are being fixed.

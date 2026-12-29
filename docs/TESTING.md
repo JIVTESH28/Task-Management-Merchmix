@@ -1,0 +1,112 @@
+# Tests: how many, what they cover, and how
+
+## In one minute
+
+- There are **431 checks** in 9 groups, from single functions to a full run in a real browser.
+- The assessment's whole flow passes in Chrome against the real API and database. **Nothing in it is mocked.**
+- The latest attack test passed 174 of 178. The 4 failures are being fixed.
+- ⚠️ Not done yet: the 1,000-user stress test, and a click through every single button.
+
+Counts taken on 2026-12-29 at 11:27.
+
+## The numbers
+
+| Group | Checks | Latest result | How it works |
+|---|---|---|---|
+| Rust unit tests | 29 | ⏳ Final run pending | Small functions alone |
+| Rust API tests | 94 | ⏳ Final run pending | Real requests, each test with its own Postgres database |
+| Folder structure tests | 3 | ⏳ Final run pending | Fail if a layer is skipped |
+| API contract | 63 | ✅ 63 passed | A script calls every route on a running server |
+| Attack tests | 178 | ⚠️ 174 passed, 4 failed | A script attacks a running server |
+| Outage tests | 12 | ⚠️ 9 passed, 3 failed on an early build | Cuts Redis, Postgres and clients mid-request |
+| React unit tests | 25 | ✅ 25 passed | Logic and small screens |
+| Browser tests | 19 | ✅ 18 forced failures and 1 full flow | Real Chrome |
+| Load, short run | 8 | ⚠️ 7 passed, 1 not run | 20 users for 10 seconds |
+
+The Rust tests are still being added to with the last fixes, so they get one final run at the end.
+
+## What the assessment asks for
+
+| It must be shown that | Covered by | Result |
+|---|---|---|
+| Admin and James Bond can be created | API test, script, browser | ✅ |
+| Login gives a challenge, not a JWT | API test, attack test, browser | ✅ |
+| The correct code gives a JWT | API test, browser | ✅ |
+| Wrong and reused codes are refused | API test, attack test | ✅ |
+| Expired codes are refused | API test, attack test | ✅ |
+| Admin creates 5 tasks | API test, browser, database count | ✅ |
+| Admin assigns exactly 3 | API test, browser, database count | ✅ |
+| James Bond cannot create a task | API test, attack test, browser | ✅ |
+| James Bond sees exactly 3 tasks | API test, browser | ✅ |
+| Cache is false, then true | API test, script, browser | ✅ |
+| Assign and update clear the cache | API test, script | ✅ |
+| The UI does login, 2FA and the task list | Browser | ✅ |
+| The UI shows loading and error states | Browser, for Progress, Teams and Invite | ⚠️ Task screens to do |
+
+## Rust API tests, by subject
+
+| Subject | Tests | Examples |
+|---|---|---|
+| Sign-in and codes | 16 | Expired, reused and guessed codes, two correct codes at once |
+| Sessions and refresh tokens | 18 | Token changes each time, reuse ends the session, sign out |
+| Tasks, roles and cache | 11 | The full assessment flow, all-or-nothing assignment |
+| Boards, dates, subtasks, links | 18 | Parallel moves keep one order, no hidden tasks shown |
+| Teams | 7 | Staff see only their own teams |
+| Invites | 10 | One use, expiry, four people accepting at once |
+| Reports | 6 | Numbers match known data |
+| Platform | 8 | Redis down, database busy, slow clients, error format |
+
+## Attack tests, by subject
+
+| Subject | Passed | Failed |
+|---|---|---|
+| SQL, script and log injection | 33 | 1 |
+| Huge passwords and login floods | 13 | 2 |
+| Role bypass and other people's data | 55 | 0 |
+| Forged and old access tokens | 32 | 0 |
+| Two-factor bypass and guessing | 14 | 0 |
+| Refresh token theft and reuse | 13 | 1 |
+| Invites | 8 | 0 |
+| Production settings, browser access and logs | 6 | 0 |
+
+**The four failures, found on 2026-12-29:**
+
+1. Invite emails could contain control characters.
+2. One address could try passwords on many accounts without a limit.
+3. Half-sent requests were kept open too long.
+4. Ten refreshes at the same moment left more than one working token.
+
+## The browser flow, step by step
+
+Sign in with 2FA as Admin → create 5 tasks → assign 3 → sign out → sign in with 2FA as James Bond → see 3 tasks → refresh from cache → blocked from creating → read 3 notifications → open Board and Progress → refused the Teams page → reload and stay signed in → sign out.
+
+It also checks that the console has no errors and that no token is kept in browser storage.
+
+## Not covered yet
+
+- 1,000 users at once for 2 minutes, and the login burst.
+- Every button on every screen: see [UI_TEST.md](UI_TEST.md).
+- Memory, speed, accessibility and phone sizes for the task screens.
+- Joining by invite, start to finish, in the browser.
+- The complete app started in Docker.
+
+## Run them yourself
+
+```sh
+(cd backend && cargo test)
+(cd frontend && pnpm test)
+(cd backend && cargo build --release)
+python3 security-tests/api_check.py
+python3 security-tests/security_check.py
+python3 security-tests/failure_check.py
+python3 load-tests/run.py smoke
+python3 load-tests/run.py stress
+```
+
+The browser flow needs a running UI and API with an empty database:
+
+```sh
+cd frontend
+LIVE_UI_URL=http://localhost:5174 LIVE_API_URL=http://localhost:8080 \
+  pnpm exec playwright test --config playwright.live.config.ts
+```

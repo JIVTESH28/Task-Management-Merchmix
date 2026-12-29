@@ -4,7 +4,7 @@
 
 - We are building a task app with **React, Rust (Axum), Postgres and Redis**.
 - Admin creates 5 tasks and assigns 3 to James Bond. He sees only those 3 and gets a 403 if he tries to create one.
-- The brief requires a 6-digit email code at login. ⚠️ **The code screen is on hold until we make a final decision.**
+- The brief requires a 6-digit email code at login. It is always on, and only a correct code gives a token.
 - The backend starts now. **React screens wait for your OK on the design.**
 - We stress test with 1,000 users at once before calling it done.
 
@@ -19,7 +19,7 @@
 ## Five screens cover the whole workflow
 
 1. **Sign in:** what the app does, email and password, and test accounts in development.
-2. **Verify code:** on hold.
+2. **Verify code:** 6 digits, with a 5-minute timer.
 3. **All tasks (Admin):** task list, "New task" button, select rows and assign.
 4. **My tasks (staff):** assigned tasks and a cache hit or miss label.
 5. **Blocked message:** a clear notice when James Bond tries to create a task.

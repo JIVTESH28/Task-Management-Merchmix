@@ -1,0 +1,56 @@
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.board {
+  width: 240px;
+}
+
+.filter {
+  width: 170px;
+}
+
+.switch {
+  display: flex;
+  gap: 4px;
+  height: var(--control);
+  margin-left: auto;
+  padding: 4px;
+  border-radius: var(--radius);
+  background: #ececec;
+}
+
+.switch button {
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  font-size: var(--text-m);
+  font-weight: 500;
+}
+
+.switch button[aria-pressed="true"] {
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+@media (max-width: 480px) {
+  .board {
+    width: 100%;
+  }
+
+  .filter {
+    flex: 1;
+    width: 130px;
+  }
+
+  .switch {
+    width: 100%;
+  }
+
+  .switch button {
+    flex: 1;
+  }
+}

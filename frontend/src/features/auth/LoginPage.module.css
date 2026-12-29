@@ -1,0 +1,162 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  min-height: 100%;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 48px clamp(32px, 5vw, 72px);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.intro h2 {
+  max-width: 13em;
+  margin-bottom: var(--space-4);
+  font-size: clamp(30px, 3.4vw, 42px);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.intro p {
+  max-width: 34em;
+  color: var(--on-ink-mute);
+}
+
+.intro .small {
+  font-size: var(--text-m);
+}
+
+.intro ul {
+  display: grid;
+  gap: var(--space-5);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.intro li {
+  display: flex;
+  gap: 14px;
+}
+
+.intro li svg {
+  margin-top: 2px;
+}
+
+.intro li strong {
+  display: block;
+  font-weight: 600;
+}
+
+.intro li span {
+  color: var(--on-ink-mute);
+  font-size: var(--text-m);
+}
+
+.side {
+  display: grid;
+  padding: 48px var(--space-8);
+  background: var(--surface);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-6);
+  width: min(400px, 100%);
+  margin: auto;
+}
+
+.mute {
+  color: var(--mute);
+  font-size: var(--text-m);
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--soft);
+  font-size: var(--text-m);
+}
+
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-right: 76px;
+}
+
+.password button {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-s);
+  background: var(--surface);
+  font-size: var(--text-m);
+  font-weight: 500;
+}
+
+.accounts {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--line);
+}
+
+.accounts button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 500;
+  text-align: left;
+}
+
+.accounts button:hover,
+.password button:hover {
+  background: var(--soft);
+}
+
+.accounts small {
+  display: block;
+  color: var(--mute);
+  font-size: var(--text-s);
+  font-weight: 400;
+}
+
+@media (max-width: 760px) {
+  .page {
+    display: block;
+  }
+
+  .intro {
+    gap: var(--space-6);
+    padding: 28px var(--space-5);
+  }
+
+  .intro ul {
+    display: none;
+  }
+
+  .side {
+    padding: var(--space-8) var(--space-5);
+  }
+}
+
+.code {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4em;
+}

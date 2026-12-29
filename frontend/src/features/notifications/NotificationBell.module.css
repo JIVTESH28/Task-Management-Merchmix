@@ -1,0 +1,110 @@
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.bell:hover {
+  background: var(--soft);
+}
+
+.bell b {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.list {
+  position: fixed;
+  inset: 62px 32px auto auto;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(480px, calc(100dvh - 80px));
+  margin: 0;
+  padding: var(--space-5);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  color: inherit;
+  box-shadow: var(--shadow-pop);
+}
+
+.list header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control);
+}
+
+.list header button {
+  padding: 0 var(--space-2);
+  font-size: var(--text-m);
+}
+
+.list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  padding: var(--space-3) 0 var(--space-3) var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.list li[data-unread]::before {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink);
+  content: "";
+}
+
+.list li a {
+  display: block;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.list li a:hover {
+  text-decoration: underline;
+}
+
+.list time,
+.mute {
+  color: var(--mute);
+  font-size: var(--text-s);
+}
+
+.mute button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .list {
+    inset: 57px 16px auto auto;
+  }
+}

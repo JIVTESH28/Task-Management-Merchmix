@@ -1,0 +1,47 @@
+.card {
+  overflow: hidden;
+}
+
+.bar,
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  background: #fcfcfc;
+}
+
+.bar {
+  border-bottom: 1px solid var(--line);
+}
+
+.count {
+  min-width: 84px;
+}
+
+.person {
+  width: 200px;
+}
+
+.pager {
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-m);
+}
+
+@media (max-width: 760px) {
+  .bar,
+  .pager {
+    padding: var(--space-4);
+  }
+
+  .person {
+    flex: 1;
+    width: 120px;
+  }
+
+  .count {
+    width: 100%;
+  }
+}
