@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Task app mockup</title>
+<meta name="claude:search" content="Clickable black and white mockup of a task management app. Step through sign in, an admin task list with assignment, a staff task list, and loading, empty and error states. Menu on the left, notification bell at the top right. Also known as a UI prototype or wireframe.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#111;--mute:#666;--line:#e6e6e6;--soft:#f5f5f5;--shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px rgba(0,0,0,.06)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#fafafa;color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}
+h2{font-size:18px;margin:0}
+p{margin:0}
+.mute{color:var(--mute);font-size:14px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:500}
+button:hover{background:var(--soft)}
+button.main{background:var(--ink);border-color:var(--ink);color:#fff}
+button.main:hover{background:#333}
+button:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+input:not([type=checkbox]),textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid #cfcfcf;border-radius:10px;background:#fff;font-size:16px}
+input[type=checkbox]{width:18px;height:18px;accent-color:#111}
+label,.field{display:block;font-weight:500;font-size:14px}
+label>input,label>textarea,.field .dd{margin-top:8px;font-weight:400}
+.preview{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:8px 16px;background:#111;color:#bbb;font-size:13px}
+.preview span,.preview button{flex:none}
+.preview button{min-height:36px;padding:0 12px;background:none;border-color:transparent;color:#ddd;font-size:13px}
+.preview button[aria-pressed=true]{background:#fff;color:#111}
+#app{flex:1;min-height:0;display:flex}
+.login{flex:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);overflow:auto}
+.intro{background:#111;color:#fff;padding:48px clamp(32px,5vw,72px);display:flex;flex-direction:column;justify-content:space-between;gap:40px}
+.intro .logo i{background:#fff}.intro .logo path{stroke:#111}
+.intro h1{font-size:clamp(30px,3.4vw,42px);max-width:13em;margin-bottom:16px}
+.intro p{color:#bdbdbd;max-width:34em}
+.intro ul{list-style:none;margin:32px 0 0;padding:0;display:grid;gap:20px}
+.intro li{display:flex;gap:14px}
+.intro li svg{flex:none;margin-top:2px}
+.intro li strong{display:block;font-weight:600}
+.intro li span{color:#bdbdbd;font-size:14px}
+.side{display:grid;padding:48px 32px;background:#fff}
+.side form{margin:auto;width:min(400px,100%);gap:24px}
+.pw{position:relative;margin-top:8px}.pw input{padding-right:76px!important}
+.pw button{position:absolute;right:4px;top:4px;min-height:36px;padding:0 12px;border:0;background:#fff;font-size:14px}
+.accounts{border-top:1px solid var(--line);padding-top:24px;display:grid;gap:12px}
+.accounts button{text-align:left;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.accounts button small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600}
+.logo i{width:26px;height:26px;border-radius:7px;background:#111;display:grid;place-items:center}
+aside{width:224px;flex:none;background:#fff;border-right:1px solid var(--line);padding:20px 16px 24px;display:flex;flex-direction:column;gap:4px}
+aside .logo{padding:0 12px 28px}
+aside button{border:0;background:none;text-align:left;display:flex;align-items:center;gap:10px;color:var(--mute)}
+aside button[aria-current]{background:var(--soft);color:var(--ink)}
+.who{margin-top:auto;padding:20px 12px 0;border-top:1px solid var(--line)}
+.who button{padding:0;min-height:36px}
+main{flex:1;display:flex;flex-direction:column;overflow:auto}
+.top{display:flex;justify-content:flex-end;padding:12px 32px;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:2}
+.bell{position:relative;width:44px;padding:0;display:grid;place-items:center}
+.bell b{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:#111;color:#fff;font-size:12px;line-height:20px}
+.pop{position:absolute;right:32px;top:62px;width:min(330px,calc(100vw - 32px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 36px rgba(0,0,0,.14);padding:20px;display:grid;gap:12px}
+.pop p+p{border-top:1px solid var(--line);padding-top:12px}
+.page{padding:32px 32px 128px;display:grid;gap:24px;max-width:1144px;width:100%}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.bar{padding:16px 24px;border-bottom:1px solid var(--line);background:#fcfcfc}
+.bar .row{justify-content:flex-start}
+.dd{display:inline-flex;align-items:center;justify-content:space-between;gap:12px;width:160px;padding:0 14px;border-color:#cfcfcf;font-weight:400}
+.dd svg{flex:none;width:16px;height:16px}
+.dd[aria-expanded=true]{border-color:#111}
+.field .dd{width:100%}
+#menu{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+#menu button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:8px;padding:0 12px;font-weight:400}
+#menu button[aria-selected=true]{font-weight:600}
+#menu svg{width:16px;height:16px}
+#toasts{position:fixed;right:24px;bottom:24px;z-index:5;width:min(360px,calc(100vw - 32px));display:grid;gap:12px}
+.toast{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:16px 12px 16px 20px;background:#111;color:#fff;border-radius:12px;box-shadow:0 12px 36px rgba(0,0,0,.24);font-size:14px}
+.toast span{color:#ccc;display:block}
+.toast button{min-height:32px;padding:0 10px;background:none;border:0;color:#fff}
+.toast button:hover{background:#333}
+.err{color:#111;font-size:14px;font-weight:500;border-left:3px solid #111;padding-left:12px}
+[aria-invalid=true]{border:2px solid #111!important}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-weight:500;font-size:13px;color:var(--mute)}
+th,td{padding:16px 12px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{padding-left:24px}th:last-child,td:last-child{padding-right:24px}
+.ck{width:58px}.ck input{display:block}
+tbody tr:last-child td{border:0}
+tr.on td{background:var(--soft)}
+td small{display:block;margin-top:2px;color:var(--mute);font-size:13px}
+.tag{display:inline-block;white-space:nowrap;padding:2px 10px;border-radius:20px;border:1px solid #cfcfcf;font-size:13px}
+.tag.high{background:#111;border-color:#111;color:#fff}
+.tag.medium{background:#e4e4e4;border-color:#e4e4e4}
+.state{padding:56px 24px;text-align:center;display:grid;gap:12px;justify-items:center}
+.sk{height:16px;border-radius:6px;background:#e9e9e9;margin:26px 24px;animation:p 1.2s infinite alternate}
+@keyframes p{to{opacity:.45}}
+dialog{width:min(460px,calc(100% - 32px));border:0;border-radius:16px;padding:32px;box-shadow:0 24px 70px rgba(0,0,0,.25);color:inherit}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+form{display:grid;gap:20px}
+@media(max-width:760px){
+#app.in{flex-direction:column}
+aside{width:auto;flex-direction:row;align-items:center;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:6px 10px}
+aside button{flex:none}aside .logo{padding:0 8px}aside .logo span,.who p{display:none}
+.who{margin:0 0 0 auto;padding:0;border:0}.who button{padding:0 10px}
+.page{padding:20px 16px 128px;gap:20px}.top{padding:8px 16px}.pop{right:16px}#toasts{right:16px;bottom:16px}.login{display:block}.intro{padding:28px 20px;gap:24px}.intro ul{display:none}.side{padding:32px 20px}
+th.x,td.x{display:none}th,td{padding:14px 8px}th:first-child,td:first-child{padding-left:16px}th:last-child,td:last-child{padding-right:16px}.bar{padding:16px}.ck{width:44px}td .dd{width:122px;padding:0 10px;gap:4px}
+}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}}
+</style>
+</head>
+<body>
+<nav class="preview" id="preview" aria-label="Mockup screens"></nav>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlgt">
+<form id="newtask">
+<h2 id="dlgt">New task</h2>
+<label>Title<input id="t-title" required maxlength="200" placeholder="What needs doing?"></label>
+<label>Description<textarea id="t-desc" rows="3" placeholder="Optional"></textarea></label>
+<div class="field">Priority<div id="pri"></div></div>
+<div class="row" style="justify-content:flex-end"><button type="button" id="cancel">Cancel</button><button class="main">Create task</button></div>
+</form>
+</dialog>
+<div id="menu" popover role="listbox"></div>
+<div id="toasts" role="status" aria-live="polite"></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const cap=s=>(s[0].toUpperCase()+s.slice(1)).replace('_',' ');
+const icon=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const LIST='M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01',CHECK='M5 12l5 5 9-10',BELL='M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4',PLUS='M12 5v14M5 12h14';
+const DOWN='M6 9l6 6 6-6';
+const views=[['sign-in','Sign in'],['wrong-password','Wrong password'],['all-tasks','Admin tasks'],['my-tasks','Staff tasks'],['blocked','Blocked (403)'],['loading','Loading'],['empty','Empty'],['error','Error']];
+const bond='James Bond';
+const opts={status:[['todo','To do'],['in_progress','In progress'],['done','Done']],pri:[['low','Low'],['medium','Medium'],['high','High']],who:[[bond,bond],['Admin','Admin']]};
+const label=(k,v)=>opts[k].find(o=>o[0]===v)[1];
+let s={view:'all-tasks',sel:[4],pop:false,read:false,hit:false,who:bond,pri:'medium',email:'admin@example.com',tasks:[
+{id:1,title:'Review mission briefing',desc:'Read the file and confirm the dates',status:'todo',priority:'high',to:bond},
+{id:2,title:'Book travel to Geneva',desc:'Two nights, flexible return',status:'in_progress',priority:'medium',to:bond},
+{id:3,title:'Return field equipment',desc:'Sign everything back in with stores',status:'todo',priority:'low',to:bond},
+{id:4,title:'Prepare the quarterly budget',desc:'Draft for the finance review',status:'todo',priority:'high',to:null},
+{id:5,title:'Update the staff handbook',desc:'Add the new travel policy',status:'todo',priority:'medium',to:null}]};
+const mine=()=>s.tasks.filter(t=>t.to===bond);
+
+const logo='<div class="logo"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 12l5 5 9-10"/></svg></i><span>Taskboard</span></div>';
+const tag=p=>`<span class="tag ${p}">${cap(p)}</span>`;
+const dd=(kind,value,id,name)=>`<button type="button" class="dd" id="${id}" data-dd="${kind}" data-value="${esc(value)}" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(name)}: ${label(kind,value)}"><span>${label(kind,value)}</span>${icon(DOWN)}</button>`;
+const points=[['Admins plan the work','Create tasks, set a priority and assign them.'],['Staff see only their own tasks','A short, private list with nothing extra in it.'],['Everyone stays up to date','A notification appears when a task is assigned.']];
+const people=[['admin@example.com','Admin','Creates and assigns tasks'],['jamesbond@example.com',bond,'Staff, sees assigned tasks']];
+const signIn=()=>{const bad=s.view==='wrong-password';return `<div class="login"><section class="intro">${logo}<div><h1>Know who is doing what.</h1><p>Taskboard keeps your team’s tasks in one place, from first idea to done.</p><ul>${points.map(([a,b])=>`<li>${icon(CHECK)}<div><strong>${a}</strong><span>${b}</span></div></li>`).join('')}</ul></div><p class="mute">Access is by invitation. Your admin sets up your account.</p></section>
+<section class="side"><form id="login"><div><h1>Sign in</h1><p class="mute">Use your work email and password.</p></div>${bad?'<p class="err" role="alert">The email or password is not correct. Check both and try again.</p>':''}<label>Email<input id="email" type="email" required autocomplete="username" placeholder="you@company.com" value="${esc(s.email)}" aria-invalid="${bad}"></label><div class="field"><label for="password">Password</label><div class="pw"><input id="password" type="password" required autocomplete="current-password" placeholder="Your password" value="${bad?'wrong':'sample-only'}" aria-invalid="${bad}"><button type="button" data-act="reveal" aria-controls="password">Show</button></div></div><button class="main">Sign in</button><p class="mute">Forgot your password? Ask your admin to reset it.</p>
+<div class="accounts"><p class="mute">Test accounts, shown in local development only</p>${people.map(([e,n,d])=>`<button type="button" data-act="fill" data-email="${e}"><span>${n}<small>${d}</small></span><span class="mute">Use</span></button>`).join('')}</div></form></section></div>`};
+
+const adminTable=()=>`<div class="card"><div class="bar"><div class="row"><span>${s.sel.length} selected</span>${dd('who',s.who,'who','Assign to')}<button class="main" data-act="assign" ${s.sel.length?'':'disabled'}>Assign</button></div></div>
+<table><thead><tr><th class="ck"></th><th>Task</th><th>Priority</th><th class="x">Status</th><th class="x">Assigned to</th></tr></thead><tbody>${s.tasks.map(t=>`<tr class="${s.sel.includes(t.id)?'on':''}"><td class="ck"><input type="checkbox" id="c${t.id}" data-sel="${t.id}" aria-label="Select ${esc(t.title)}" ${s.sel.includes(t.id)?'checked':''}></td><td>${esc(t.title)}<small>${esc(t.desc)}</small></td><td>${tag(t.priority)}</td><td class="x">${label('status',t.status)}</td><td class="x">${t.to||'<span class="mute">Unassigned</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+const staffTable=()=>`<div class="card"><table><thead><tr><th>Task</th><th>Priority</th><th>Status</th></tr></thead><tbody>${mine().map(t=>`<tr><td>${esc(t.title)}<small>${esc(t.desc)}</small></td><td>${tag(t.priority)}</td><td>${dd('status',t.status,'s'+t.id,'Status of '+t.title)}</td></tr>`).join('')}</tbody></table></div>`;
+const states={
+loading:'<div class="card" aria-label="Loading tasks">'+'<div class="sk"></div>'.repeat(5)+'</div>',
+empty:'<div class="card state"><h2>No tasks yet</h2><p class="mute">Tasks assigned to you will show up here.</p></div>',
+error:'<div class="card state"><h2>We could not load your tasks</h2><p class="mute">The server did not respond. Check that the API is running.</p><button class="main" data-view="my-tasks">Try again</button></div>'};
+
+const shell=()=>{
+const admin=s.view==='all-tasks',n=mine().length,plain=!states[s.view];
+const sub=admin?`${s.tasks.length} tasks, ${s.tasks.filter(t=>t.to).length} assigned`:plain?`${n} assigned to you. Loaded from ${s.hit?'cache':'database'}.`:'';
+return `<aside>${logo}<button aria-current="page">${icon(admin?LIST:CHECK)}${admin?'All tasks':'My tasks'}</button><div class="who"><p><strong>${admin?'Admin':bond}</strong><br><span class="mute">${admin?'Admin':'Staff'}</span></p><button data-view="sign-in">Sign out</button></div></aside>
+<main><div class="top"><button class="bell" id="bell" data-act="bell" aria-expanded="${s.pop}" aria-label="Notifications">${icon(BELL)}${s.read||admin||s.view==='empty'?'':`<b>${n}</b>`}</button></div>
+${s.pop?`<div class="pop"><h2>Notifications</h2>${admin||s.view==='empty'?'<p class="mute">Nothing new.</p>':mine().map(t=>`<p>You were assigned “${esc(t.title)}”</p>`).join('')}</div>`:''}
+<div class="page"><div class="row"><div><h1>${admin?'All tasks':'My tasks'}</h1><p class="mute">${sub}</p></div><div class="row">${admin||!plain?'':'<button id="refresh" data-act="refresh">Refresh</button>'}${plain?`<button id="new" class="${admin?'main':''}" data-act="new">New task</button>`:''}</div></div>${states[s.view]||(admin?adminTable():staffTable())}</div></main>`};
+
+const draw=focus=>{
+$('preview').innerHTML='<span>Mockup, sample data:</span>'+views.map(([k,l])=>`<button data-view="${k}" aria-pressed="${k===s.view}">${l}</button>`).join('');
+const auth=['sign-in','wrong-password'].includes(s.view)&&signIn;
+$('app').className=auth?'':'in';
+$('app').innerHTML=(auth||shell)();
+$('pri').innerHTML=dd('pri',s.pri,'t-pri','Priority');
+if(focus)$(focus)?.focus();
+};
+const toast=(title,text='',keep=false)=>{
+const el=document.createElement('div');el.className='toast';
+el.innerHTML=`<div><strong>${esc(title)}</strong><span>${esc(text)}</span></div><button data-act="close">Close</button>`;
+$('toasts').append(el);
+while($('toasts').children.length>3)$('toasts').firstChild.remove();
+if(!keep)setTimeout(()=>el.remove(),6000)};
+const enter=()=>{
+if(s.view==='blocked')toast('You cannot create tasks','Only admins can. Ask an admin to add it for you.',true);
+if(s.view==='my-tasks'&&!s.read)toast(`${mine().length} tasks assigned to you`,'Open the bell to see them.')};
+const go=v=>{s={...s,view:v,pop:false,hit:false};history.replaceState(null,'','#'+v);$('toasts').replaceChildren();draw();enter()};
+
+let from=null;
+const openMenu=b=>{
+from=b.id;
+$('menu').innerHTML=opts[b.dataset.dd].map(([v,l])=>`<button type="button" role="option" data-pick="${esc(v)}" aria-selected="${v===b.dataset.value}">${esc(l)}${v===b.dataset.value?icon(CHECK):''}</button>`).join('');
+const box=b.getBoundingClientRect(),m=$('menu');
+m.style.width=Math.max(box.width,160)+'px';m.showPopover();
+const w=m.offsetWidth,t=m.offsetHeight,below=box.bottom+6+t<=innerHeight-8;
+m.style.left=Math.max(8,Math.min(box.left,innerWidth-w-8))+'px';
+m.style.top=(below?box.bottom+6:Math.max(8,box.top-t-6))+'px';
+b.setAttribute('aria-expanded','true');
+m.querySelector('[aria-selected=true]').focus()};
+const pick=v=>{
+const b=$(from),kind=b.dataset.dd;$('menu').hidePopover();
+if(kind==='status'){s.tasks.find(t=>'s'+t.id===from).status=v;s.hit=false;toast('Status updated',label('status',v))}else s[kind]=v;
+draw(from)};
+$('menu').addEventListener('toggle',e=>{if(e.newState==='closed')$(from)?.setAttribute('aria-expanded','false')});
+$('menu').addEventListener('keydown',e=>{
+const step={ArrowDown:1,ArrowUp:-1}[e.key];if(!step)return;e.preventDefault();
+const all=[...$('menu').children];all[(all.indexOf(document.activeElement)+step+all.length)%all.length].focus()});
+document.addEventListener('scroll',()=>$('menu').matches(':popover-open')&&$('menu').hidePopover(),true);
+
+const acts={
+reveal:b=>{const p=$('password'),show=p.type==='password';p.type=show?'text':'password';b.textContent=show?'Hide':'Show'},
+fill:b=>{$('email').value=s.email=b.dataset.email;$('password').value='sample-only'},
+new:()=>s.view==='all-tasks'?$('dlg').showModal():go('blocked'),
+bell:()=>{s.pop=!s.pop;if(s.view!=='all-tasks')s.read=true;draw('bell')},
+refresh:()=>{s.hit=true;draw('refresh')},
+close:b=>b.closest('.toast').remove(),
+assign:()=>{const c=s.sel.length;s.tasks.forEach(t=>{if(s.sel.includes(t.id))t.to=s.who});s.sel=[];s.read=false;draw('who');toast(`${c} ${c===1?'task':'tasks'} assigned`,`${s.who} will be notified.`)}};
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-view],[data-act],[data-dd],[data-pick]');
+if(!b){if(s.pop&&!e.target.closest('.pop')){s.pop=false;draw()}return}
+const d=b.dataset;d.view?go(d.view):d.dd?openMenu(b):d.pick?pick(d.pick):acts[d.act](b)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&s.pop){s.pop=false;draw('bell')}});
+document.addEventListener('change',e=>{if(!e.target.dataset.sel)return;
+const id=+e.target.dataset.sel;s.sel=s.sel.includes(id)?s.sel.filter(x=>x!==id):[...s.sel,id];draw('c'+id)});
+document.addEventListener('submit',e=>{e.preventDefault();
+const f=e.target.id;
+if(f==='login'){s.email=$('email').value;const ok=$('password').value==='sample-only'&&people.some(x=>x[0]===s.email);return go(!ok?'wrong-password':s.email===people[0][0]?'all-tasks':'my-tasks')}
+s.tasks.unshift({id:Date.now(),title:$('t-title').value,desc:$('t-desc').value,status:'todo',priority:s.pri,to:null});
+e.target.reset();s.pri='medium';$('dlg').close();draw('new');toast('Task created','It is at the top of the list.')});
+$('cancel').addEventListener('click',()=>$('dlg').close());
+const fromHash=()=>{const h=location.hash.slice(1);if(views.some(v=>v[0]===h)&&h!==s.view)go(h)};
+addEventListener('hashchange',fromHash);
+const hot=window.claude?.hot,draft=['t-title','t-desc'];
+hot?.snapshot?.(()=>({v2:s,draft:draft.map(i=>$(i).value)}));
+const start=d=>{if(d?.v2)s=d.v2;d?.draft?.forEach((v,i)=>{if($(draft[i]))$(draft[i]).value=v});draw();enter();fromHash()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
