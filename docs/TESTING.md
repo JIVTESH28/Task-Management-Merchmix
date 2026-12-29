@@ -4,10 +4,10 @@
 
 - There are **431 checks** in 9 groups, from single functions to a full run in a real browser.
 - The assessment's whole flow passes in Chrome against the real API and database. **Nothing in it is mocked.**
-- The latest attack test passed 174 of 178. The 4 failures are being fixed.
+- All 178 attack tests and all 12 outage tests pass, after 7 problems were found and fixed.
 - ⚠️ Not done yet: the 1,000-user stress test, and a click through every single button.
 
-Counts taken on 2026-12-29 at 11:27.
+Attack and outage results are from 11:36 on 2026-12-29. The other counts are from 11:27.
 
 ## The numbers
 
@@ -17,8 +17,8 @@ Counts taken on 2026-12-29 at 11:27.
 | Rust API tests | 94 | ⏳ Final run pending | Real requests, each test with its own Postgres database |
 | Folder structure tests | 3 | ⏳ Final run pending | Fail if a layer is skipped |
 | API contract | 63 | ✅ 63 passed | A script calls every route on a running server |
-| Attack tests | 178 | ⚠️ 174 passed, 4 failed | A script attacks a running server |
-| Outage tests | 12 | ⚠️ 9 passed, 3 failed on an early build | Cuts Redis, Postgres and clients mid-request |
+| Attack tests | 178 | ✅ 178 passed | A script attacks a running server |
+| Outage tests | 12 | ✅ 12 passed | Cuts Redis, Postgres and clients mid-request |
 | React unit tests | 25 | ✅ 25 passed | Logic and small screens |
 | Browser tests | 19 | ✅ 18 forced failures and 1 full flow | Real Chrome |
 | Load, short run | 8 | ⚠️ 7 passed, 1 not run | 20 users for 10 seconds |
@@ -58,23 +58,26 @@ The Rust tests are still being added to with the last fixes, so they get one fin
 
 ## Attack tests, by subject
 
-| Subject | Passed | Failed |
+| Subject | Tests | Result |
 |---|---|---|
-| SQL, script and log injection | 33 | 1 |
-| Huge passwords and login floods | 13 | 2 |
-| Role bypass and other people's data | 55 | 0 |
-| Forged and old access tokens | 32 | 0 |
-| Two-factor bypass and guessing | 14 | 0 |
-| Refresh token theft and reuse | 13 | 1 |
-| Invites | 8 | 0 |
-| Production settings, browser access and logs | 6 | 0 |
+| SQL, script and log injection | 34 | ✅ |
+| Huge passwords and login floods | 15 | ✅ |
+| Role bypass and other people's data | 55 | ✅ |
+| Forged and old access tokens | 32 | ✅ |
+| Two-factor bypass and guessing | 14 | ✅ |
+| Refresh token theft and reuse | 14 | ✅ |
+| Invites | 8 | ✅ |
+| Production settings, browser access and logs | 6 | ✅ |
 
-**The four failures, found on 2026-12-29:**
+**Problems these tests found, now fixed:**
 
 1. Invite emails could contain control characters.
 2. One address could try passwords on many accounts without a limit.
-3. Half-sent requests were kept open too long.
+3. Half-sent requests stayed open and slowed shutdown.
 4. Ten refreshes at the same moment left more than one working token.
+5. There was no login limit while Redis was down.
+6. Old task data could show after a Redis outage.
+7. A removed or demoted admin kept their rights until the token expired.
 
 ## The browser flow, step by step
 
@@ -89,6 +92,7 @@ It also checks that the console has no errors and that no token is kept in brows
 - Memory, speed, accessibility and phone sizes for the task screens.
 - Joining by invite, start to finish, in the browser.
 - The complete app started in Docker.
+- Calendar, roadmap, time tracking, performance and custom statuses. They are being built.
 
 ## Run them yourself
 
