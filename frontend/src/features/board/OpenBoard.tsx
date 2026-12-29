@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Outlet, useNavigate } from "react-router";
 import { useBoardTasks } from "@/api/boards";
+import { useStatuses } from "@/api/statuses";
 import type { Board as BoardInfo, Task } from "@/api/types";
 import { useSession } from "@/app/session";
 import { NewTaskButton } from "@/components/tasks/NewTaskButton";
@@ -25,8 +26,18 @@ export function OpenBoard({ boards, boardId }: { boards: BoardInfo[]; boardId: s
   const navigate = useNavigate();
   const view = useBoardView();
   const { data, error, refetch, isPlaceholderData } = useBoardTasks(boardId, view.filter);
+  const statuses = useStatuses();
   const { tasks, move } = useBoardMoves(boardId, view.filter, data?.tasks ?? NO_TASKS);
   const filtered = view.filter.person !== null || view.filter.priority !== null;
+
+  const ready = data !== undefined && statuses.data !== undefined;
+  const failure = error ?? statuses.error;
+
+  /** Loads whatever failed again. */
+  const retry = () => {
+    if (error) void refetch();
+    if (statuses.error) void statuses.refetch();
+  };
 
   /** Opens another board. */
   const open = (id: string) => void navigate(`/boards/${id}`);
@@ -42,12 +53,12 @@ export function OpenBoard({ boards, boardId }: { boards: BoardInfo[]; boardId: s
         </>}
       />
       <BoardToolbar boards={boards} boardId={boardId} onBoard={open} isAdmin={isAdmin} view={view} />
-      {error && !data && <ErrorState error={error} onRetry={() => void refetch()} />}
-      {!error && !data && <Skeleton variant="board" label="Loading board" />}
-      {data && tasks.length === 0 && <NothingHere filtered={filtered} isAdmin={isAdmin} />}
+      {failure && !ready && <ErrorState error={failure} onRetry={retry} />}
+      {!failure && !ready && <Skeleton variant="board" label="Loading board" />}
+      {ready && tasks.length === 0 && <NothingHere filtered={filtered} isAdmin={isAdmin} />}
       <Dimmed when={isPlaceholderData}>
-        {tasks.length > 0 && view.isTable && <Card><TaskTable tasks={tasks} showAssignee /></Card>}
-        {tasks.length > 0 && !view.isTable && <Board tasks={tasks} onMove={move} />}
+        {ready && tasks.length > 0 && view.isTable && <Card><TaskTable tasks={tasks} showAssignee /></Card>}
+        {statuses.data && tasks.length > 0 && !view.isTable && <Board tasks={tasks} statuses={statuses.data} canEdit={isAdmin} onMove={move} />}
       </Dimmed>
       <Outlet />
       {creating && <NewBoardDialog onClose={() => setCreating(false)} onCreated={open} />}

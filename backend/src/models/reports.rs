@@ -1,10 +1,14 @@
 //! Progress report types.
 
+use std::collections::BTreeMap;
+
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
+
+use super::status::StatusKey;
 
 /// Optional limits on which tasks are counted. Both apply when both are given.
 #[derive(Clone, Copy, Deserialize, IntoParams)]
@@ -27,20 +31,13 @@ pub struct ProgressReport {
     pub overdue: i64,
     /// Open and due today or in the next 7 days.
     pub due_soon: i64,
-    pub by_status: StatusCounts,
+    /// Tasks in each status, by status key.
+    #[schema(value_type = HashMap<String, i64>)]
+    pub by_status: BTreeMap<StatusKey, i64>,
     pub by_priority: PriorityCounts,
     pub by_assignee: Vec<AssigneeProgress>,
     /// The last 30 UTC days, oldest first.
     pub daily: Vec<DailyProgress>,
-}
-
-/// Tasks in each status.
-#[derive(Debug, Default, PartialEq, Serialize, ToSchema)]
-pub struct StatusCounts {
-    pub todo: i64,
-    pub in_progress: i64,
-    pub in_review: i64,
-    pub done: i64,
 }
 
 /// Tasks at each priority.

@@ -3,16 +3,15 @@
 use sqlx::{PgExecutor, Result};
 use uuid::Uuid;
 
-use crate::models::task::TaskStatus;
+use crate::models::status::StatusKey;
 
 /// Distance between neighbours after spreading, and between the last task and a new one.
 pub const STEP: f64 = 1024.0;
 
 /// One board column, seen without the task that is being moved.
-#[derive(Clone, Copy)]
 pub struct Column {
     pub board_id: Uuid,
-    pub status: TaskStatus,
+    pub status: StatusKey,
     pub moving_id: Uuid,
 }
 
@@ -22,10 +21,10 @@ impl Column {
         // An advisory lock also covers an empty column, which has no rows to lock.
         sqlx::query(
             "SELECT pg_advisory_xact_lock(
-                 hashtextextended($1::uuid::text || $2::task_status::text, 0))",
+                 hashtextextended($1::uuid::text || $2, 0))",
         )
         .bind(self.board_id)
-        .bind(self.status)
+        .bind(&self.status)
         .execute(db)
         .await?;
         Ok(())
@@ -44,7 +43,7 @@ impl Column {
                AND ($5::uuid IS NULL OR assigned_to_id = $5)",
         )
         .bind(self.board_id)
-        .bind(self.status)
+        .bind(&self.status)
         .bind(self.moving_id)
         .bind(id)
         .bind(scope)
@@ -61,7 +60,7 @@ impl Column {
              LIMIT 1",
         )
         .bind(self.board_id)
-        .bind(self.status)
+        .bind(&self.status)
         .bind(self.moving_id)
         .bind(at.0)
         .bind(at.1)
@@ -78,7 +77,7 @@ impl Column {
              LIMIT 1",
         )
         .bind(self.board_id)
-        .bind(self.status)
+        .bind(&self.status)
         .bind(self.moving_id)
         .bind(at.0)
         .bind(at.1)
@@ -92,7 +91,7 @@ impl Column {
             "SELECT max(position) FROM tasks WHERE board_id = $1 AND status = $2 AND id <> $3",
         )
         .bind(self.board_id)
-        .bind(self.status)
+        .bind(&self.status)
         .bind(self.moving_id)
         .fetch_one(db)
         .await
@@ -116,7 +115,7 @@ impl Column {
              UPDATE tasks t SET position = spread.position FROM spread WHERE t.id = spread.id",
         )
         .bind(self.board_id)
-        .bind(self.status)
+        .bind(&self.status)
         .bind(STEP)
         .execute(db)
         .await?;

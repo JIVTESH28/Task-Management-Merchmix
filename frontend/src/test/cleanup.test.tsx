@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { createQueryClient } from "@/app/queryClient";
 import { Dialog, Dropdown, useToast } from "@/components/ui";
 import { CodeStep } from "@/features/auth/CodeStep";
 import { Board } from "@/features/board/Board";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
-import { json, makeTask, Providers } from "./fakes";
+import { json, makeTask, Providers, STATUSES } from "./fakes";
 import { trackLeaks } from "./leaks";
 
 let leaks: ReturnType<typeof trackLeaks>;
@@ -78,8 +79,10 @@ test("the code countdown stops", async () => {
 });
 
 test("a drag that is cut off halfway removes its listeners", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => json({ statuses: STATUSES })));
   const before = leaks.active();
-  const view = render(<Providers><Board tasks={[makeTask("a"), makeTask("b")]} onMove={vi.fn()} /></Providers>);
+  const client = createQueryClient();
+  const view = render(<Providers client={client}><Board tasks={[makeTask("a"), makeTask("b")]} statuses={STATUSES} canEdit={false} onMove={vi.fn()} /></Providers>);
   const [card] = screen.getAllByTestId("card");
   await act(async () => {
     fireEvent.mouseDown(card, { clientX: 10, clientY: 10, button: 0 });
@@ -87,5 +90,7 @@ test("a drag that is cut off halfway removes its listeners", async () => {
   });
   expect(leaks.active().some((entry) => entry.startsWith("document mousemove"))).toBe(true);
   view.unmount();
+  // Unused data is kept for 5 minutes on purpose. Clearing it stops the timer, so any other one still shows.
+  client.clear();
   await expectNothingLeft(before);
 });

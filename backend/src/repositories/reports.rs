@@ -6,7 +6,8 @@ use uuid::Uuid;
 
 use crate::models::{
     reports::{AssigneeProgress, DailyProgress},
-    task::{TaskPriority, TaskStatus},
+    status::StatusKey,
+    task::TaskPriority,
 };
 
 /// Which tasks to count. None means no limit.
@@ -17,11 +18,12 @@ pub struct Scope {
     pub board_id: Option<Uuid>,
 }
 
-/// Counts for one combination of status and priority.
+/// Counts for one combination of status and priority. An empty status has no priority.
 #[derive(FromRow)]
 pub struct TaskGroup {
-    pub status: TaskStatus,
-    pub priority: TaskPriority,
+    pub status: StatusKey,
+    pub done: bool,
+    pub priority: Option<TaskPriority>,
     pub total: i64,
     pub overdue: i64,
     pub due_soon: i64,
@@ -34,8 +36,9 @@ macro_rules! with_scope {
             "WITH today AS (SELECT (now() AT TIME ZONE 'UTC')::date AS day),
              scoped AS (
                  SELECT t.assigned_to_id, t.status, t.priority, t.due_date, t.created_at,
-                        t.completed_at, t.status <> 'done' AS open
+                        t.completed_at, st.category <> 'done' AS open
                  FROM tasks t
+                 JOIN statuses st ON st.key = t.status
                  WHERE ($1::uuid IS NULL OR t.assigned_to_id = $1)
                    AND ($2::uuid IS NULL
                         OR t.board_id IN (SELECT id FROM boards WHERE team_id = $2))
@@ -78,15 +81,18 @@ pub async fn board_is_visible(
     .await
 }
 
-/// Counts tasks for each status and priority in use.
+/// Counts tasks for each status and priority in use, with one empty row for an unused status.
 pub async fn groups(db: impl PgExecutor<'_>, scope: Scope) -> Result<Vec<TaskGroup>> {
     sqlx::query_as(with_scope!(
-        "SELECT status, priority, count(*) AS total,
+        "SELECT s.key AS status, s.category = 'done' AS done, scoped.priority,
+                count(scoped.status) AS total,
                 count(*) FILTER (WHERE open AND due_date < today.day) AS overdue,
                 count(*) FILTER (WHERE open AND due_date BETWEEN today.day AND today.day + 7)
                     AS due_soon
-         FROM scoped CROSS JOIN today
-         GROUP BY status, priority"
+         FROM statuses s
+         CROSS JOIN today
+         LEFT JOIN scoped ON scoped.status = s.key
+         GROUP BY s.key, scoped.priority"
     ))
     .bind(scope.assignee_id)
     .bind(scope.team_id)

@@ -1,0 +1,28 @@
+.section { display: grid; gap: var(--space-4); padding-top: var(--space-6); border-top: 1px solid var(--line); }
+.section header { display: flex; justify-content: space-between; }
+.section header strong { font-size: var(--text-m); }
+.controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: start; justify-content: space-between; }
+.running { display: flex; gap: var(--space-4); align-items: center; }
+.clock { font-weight: 600; font-variant-numeric: tabular-nums; }
+.running .clock { font-size: 24px; }
+.mute { margin-top: var(--space-2); color: var(--mute); font-size: var(--text-m); }
+.add { display: grid; grid-template-columns: minmax(140px, 2fr) 1fr 1fr; gap: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius); }
+.full, .add > p, .actions { grid-column: 1 / -1; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-3); }
+.entries { max-height: 320px; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.entries li { display: flex; gap: var(--space-3); align-items: start; justify-content: space-between; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.entries li:first-child { border-top: 0; }
+.entries small { display: block; color: var(--mute); font-size: var(--text-s); }
+.entries p { font-size: var(--text-m); overflow-wrap: anywhere; }
+.entries button { display: grid; flex: none; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: var(--radius-s); background: none; color: var(--mute); }
+.entries button:hover { background: var(--soft); color: var(--ink); }
+.entries button:focus-visible { outline-offset: -3px; }
+
+.chip { position: fixed; top: 10px; right: 104px; z-index: 11; display: flex; gap: var(--space-3); align-items: center; min-width: 0; padding: 4px 4px 4px var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius); background: var(--surface); font-size: var(--text-m); }
+.chip a { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip button { min-height: 36px; }
+@media (max-width: 760px) {
+  .chip { top: auto; right: auto; bottom: var(--space-4); left: var(--space-4); max-width: calc(100vw - 32px); box-shadow: var(--shadow-pop); }
+  .chip a { max-width: 130px; }
+}
+@media (max-width: 420px) { .add { grid-template-columns: 1fr 1fr; } .add > :first-child { grid-column: 1 / -1; } }

@@ -2,28 +2,27 @@
 
 ## In one minute
 
-- There are **431 checks** in 9 groups, from single functions to a full run in a real browser.
+- There are **618 checks** in 9 groups, from single functions to a full run in a real browser.
 - The assessment's whole flow passes in Chrome against the real API and database. **Nothing in it is mocked.**
 - All 178 attack tests and all 12 outage tests pass, after 7 problems were found and fixed.
 - ⚠️ Not done yet: the 1,000-user stress test, and a click through every single button.
 
-Attack and outage results are from 11:36 on 2026-12-29. The other counts are from 11:27.
+Counts taken on 2026-12-29 at 11:46.
 
 ## The numbers
 
 | Group | Checks | Latest result | How it works |
 |---|---|---|---|
-| Rust unit tests | 29 | ⏳ Final run pending | Small functions alone |
-| Rust API tests | 94 | ⏳ Final run pending | Real requests, each test with its own Postgres database |
-| Folder structure tests | 3 | ⏳ Final run pending | Fail if a layer is skipped |
+| Rust unit tests | 32 | ✅ 32 passed | Small functions alone |
+| Rust API tests | 115 | ✅ 115 passed | Real requests, each test with its own Postgres database |
+| Folder structure tests | 3 | ✅ 3 passed | Fail if a layer is skipped |
 | API contract | 63 | ✅ 63 passed | A script calls every route on a running server |
 | Attack tests | 178 | ✅ 178 passed | A script attacks a running server |
 | Outage tests | 12 | ✅ 12 passed | Cuts Redis, Postgres and clients mid-request |
-| React unit tests | 25 | ✅ 25 passed | Logic and small screens |
-| Browser tests | 19 | ✅ 18 forced failures and 1 full flow | Real Chrome |
+| React unit tests | 152 | ✅ 152 passed | Logic and small screens |
+| Browser tests | 55 | ✅ 54 with staged answers, 1 full flow on the real API | Real Chrome |
 | Load, short run | 8 | ⚠️ 7 passed, 1 not run | 20 users for 10 seconds |
 
-The Rust tests are still being added to with the last fixes, so they get one final run at the end.
 
 ## What the assessment asks for
 
@@ -41,7 +40,7 @@ The Rust tests are still being added to with the last fixes, so they get one fin
 | Cache is false, then true | API test, script, browser | ✅ |
 | Assign and update clear the cache | API test, script | ✅ |
 | The UI does login, 2FA and the task list | Browser | ✅ |
-| The UI shows loading and error states | Browser, for Progress, Teams and Invite | ⚠️ Task screens to do |
+| The UI shows loading, empty and error states | Browser, with forced failures | ✅ |
 
 ## Rust API tests, by subject
 
@@ -55,6 +54,9 @@ The Rust tests are still being added to with the last fixes, so they get one fin
 | Invites | 10 | One use, expiry, four people accepting at once |
 | Reports | 6 | Numbers match known data |
 | Platform | 8 | Redis down, database busy, slow clients, error format |
+| Custom statuses | 8 | In use cannot be deleted, limit of 12 |
+| Time and history | 8 | One running timer, history of each change |
+| Calendar, burndown, performance | 5 | Numbers match known data |
 
 ## Attack tests, by subject
 
@@ -91,8 +93,7 @@ It also checks that the console has no errors and that no token is kept in brows
 - Every button on every screen: see [UI_TEST.md](UI_TEST.md).
 - Memory, speed, accessibility and phone sizes for the task screens.
 - Joining by invite, start to finish, in the browser.
-- The complete app started in Docker.
-- Calendar, roadmap, time tracking, performance and custom statuses. They are being built.
+- Calendar, roadmap, performance and time tracking: opened with demo data without errors, but not every button is tested.
 
 ## Run them yourself
 

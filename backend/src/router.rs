@@ -27,7 +27,8 @@ use utoipa_swagger_ui::SwaggerUi;
 use crate::{
     error::AppError,
     handlers::{
-        auth, boards, dev, health, invites, links, notifications, reports, tasks, teams, users,
+        auth, boards, calendar, dev, health, history, invites, links, notifications, performance,
+        reports, statuses, tasks, teams, time_entries, users,
     },
     openapi::ApiDoc,
     state::AppState,
@@ -52,6 +53,8 @@ pub fn build(state: AppState) -> Result<Router> {
         .routes(routes!(tasks::detail, tasks::update, tasks::delete))
         .routes(routes!(tasks::move_to))
         .routes(routes!(tasks::view_my_tasks))
+        .routes(routes!(statuses::list, statuses::create))
+        .routes(routes!(statuses::update, statuses::delete))
         .routes(routes!(links::create))
         .routes(routes!(links::delete))
         .routes(routes!(boards::list, boards::create))
@@ -65,7 +68,17 @@ pub fn build(state: AppState) -> Result<Router> {
         .routes(routes!(invites::delete))
         .routes(routes!(invites::preview))
         .routes(routes!(invites::accept))
-        .routes(routes!(reports::progress));
+        .routes(routes!(reports::progress))
+        .routes(routes!(time_entries::current))
+        .routes(routes!(time_entries::start))
+        .routes(routes!(time_entries::stop))
+        .routes(routes!(time_entries::list, time_entries::log))
+        .routes(routes!(time_entries::delete))
+        .routes(routes!(history::list))
+        .routes(routes!(calendar::view))
+        .routes(routes!(calendar::burndown))
+        .routes(routes!(performance::view))
+        .routes(routes!(performance::accomplishments));
     if state.config.is_development() {
         api = api
             .routes(routes!(dev::seed_users))

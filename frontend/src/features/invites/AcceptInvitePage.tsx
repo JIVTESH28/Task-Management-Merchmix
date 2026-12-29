@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { hasAccount, hasNoAnswer, isBadPassword, isDeadInvite, useInvitePreview } from "@/api/invites";
-import { Card, ErrorState, LoadingState, useToast } from "@/components/ui";
+import { Card, ErrorState, Skeleton, useToast } from "@/components/ui";
 import { InviteProblem, type InviteProblemKind } from "./InviteProblem";
 import { PasswordForm } from "./PasswordForm";
 import { useInviteToken } from "./useInviteToken";
@@ -29,7 +29,7 @@ function InviteContent({ token }: { token: string }) {
   if (!token) return <InviteProblem kind="missing" />;
   if (refused) return <InviteProblem kind={refused} />;
   if (isDeadInvite(preview.error)) return <InviteProblem kind="dead" />;
-  if (preview.isPending) return <LoadingState />;
+  if (preview.isPending) return <Skeleton variant="panel" label="Loading invite" />;
   if (preview.isError) return <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />;
   return (
     <div className={styles.card}>

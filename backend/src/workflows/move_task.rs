@@ -13,7 +13,7 @@ use crate::{
     },
     repositories::{
         columns::{Column, STEP},
-        tasks,
+        history, tasks,
     },
     state::AppState,
 };
@@ -48,11 +48,12 @@ pub async fn move_task(
     request: MoveTaskRequest,
 ) -> AppResult<Task> {
     let scope = caller.task_scope();
+    let actor_id = caller.id;
     let owned_state = state.clone();
     run_to_completion(state, async move {
         let state = owned_state;
         let (task, assignee) =
-            retry_aborted(|| move_in_transaction(&state, scope, id, &request)).await?;
+            retry_aborted(|| move_in_transaction(&state, scope, actor_id, id, &request)).await?;
         state.task_cache.invalidate(assignee).await;
         Ok(task)
     })
@@ -63,6 +64,7 @@ pub async fn move_task(
 async fn move_in_transaction(
     state: &AppState,
     scope: Option<Uuid>,
+    actor_id: Uuid,
     id: Uuid,
     request: &MoveTaskRequest,
 ) -> AppResult<(Task, Option<Uuid>)> {
@@ -72,15 +74,17 @@ async fn move_in_transaction(
         .ok_or(AppError::TASK_NOT_FOUND)?;
     let column = Column {
         board_id: place.board_id,
-        status: request.status,
+        status: request.status.clone(),
         moving_id: id,
     };
     column.lock(&mut *transaction).await?;
     check_neighbours(&mut transaction, &column, request, scope).await?;
     let position = free_position(&mut transaction, &column, request.into()).await?;
-    if !tasks::put(&mut *transaction, scope, id, request.status, position).await? {
+    let before = history::snapshot(&mut *transaction, &[id]).await?;
+    if !tasks::put(&mut *transaction, scope, id, &request.status, position).await? {
         return Err(AppError::TASK_NOT_FOUND);
     }
+    history::record_changes(&mut *transaction, actor_id, &before).await?;
     let task = tasks::find(&mut *transaction, scope, id)
         .await?
         .ok_or(AppError::TASK_NOT_FOUND)?;

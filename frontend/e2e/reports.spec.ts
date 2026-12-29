@@ -55,6 +55,6 @@ for (const [name, reply, message] of [
 
 test("keeps the report when only the filters fail", async ({ page }) => {
   await open(page, () => ({ body: EMPTY_REPORT }), { status: 500, body: null });
-  await expect(page.getByText("The team and board filters did not load.")).toBeVisible();
+  await expect(page.getByText("Some filters did not load.").first()).toBeVisible();
   await expect(page.getByText(RECOVERED)).toBeVisible();
 });

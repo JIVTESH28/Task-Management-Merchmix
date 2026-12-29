@@ -65,10 +65,12 @@ pub async fn list(
 ))]
 pub async fn assign(
     State(state): State<AppState>,
-    _admin: AdminUser,
+    AdminUser(caller): AdminUser,
     ApiJson(request): ApiJson<AssignTasksRequest>,
 ) -> AppResult<Json<AssignTasksResponse>> {
-    assign_tasks::assign(&state, request).await.map(Json)
+    assign_tasks::assign(&state, &caller, request)
+        .await
+        .map(Json)
 }
 
 /// Edits a task. Admins change any field, staff only the status of their own tasks.

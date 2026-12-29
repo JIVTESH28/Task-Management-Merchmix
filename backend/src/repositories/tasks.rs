@@ -7,13 +7,16 @@ use sqlx::{FromRow, PgExecutor, Result};
 use uuid::Uuid;
 
 use super::columns::STEP;
-use crate::models::task::{AssignedTask, Task, TaskPriority, TaskRef, TaskStatus};
+use crate::models::{
+    status::StatusKey,
+    task::{AssignedTask, Task, TaskPriority, TaskRef},
+};
 
 /// Cleaned values for a new task.
 pub struct NewTask {
     pub title: String,
     pub description: String,
-    pub status: TaskStatus,
+    pub status: StatusKey,
     pub priority: TaskPriority,
     pub created_by_id: Uuid,
     pub board_id: Uuid,
@@ -27,7 +30,7 @@ pub struct NewTask {
 pub struct TaskChanges {
     pub title: Option<String>,
     pub description: Option<String>,
-    pub status: Option<TaskStatus>,
+    pub status: Option<StatusKey>,
     pub priority: Option<TaskPriority>,
     pub start_date: Option<Option<NaiveDate>>,
     pub due_date: Option<Option<NaiveDate>>,
@@ -53,13 +56,15 @@ macro_rules! select_tasks {
                     t.completed_at, t.position, s.subtask_count, s.subtasks_done,
                     t.created_at, t.updated_at
              FROM tasks t
+             JOIN statuses st ON st.key = t.status
              LEFT JOIN users u ON u.id = t.assigned_to_id
              LEFT JOIN tasks parent ON parent.id = t.parent_id
                  AND ($1::uuid IS NULL OR parent.assigned_to_id = $1)
              CROSS JOIN LATERAL (
                  SELECT count(*) AS subtask_count,
-                        count(*) FILTER (WHERE c.status = 'done') AS subtasks_done
+                        count(*) FILTER (WHERE cs.category = 'done') AS subtasks_done
                  FROM tasks c
+                 JOIN statuses cs ON cs.key = c.status
                  WHERE c.parent_id = t.id AND ($1::uuid IS NULL OR c.assigned_to_id = $1)
              ) s
              WHERE ($1::uuid IS NULL OR t.assigned_to_id = $1) ",
@@ -67,6 +72,7 @@ macro_rules! select_tasks {
         )
     };
 }
+pub(super) use select_tasks;
 
 /// Stores an unassigned task at the end of its column and returns its ID.
 pub async fn create(db: impl PgExecutor<'_>, task: &NewTask) -> Result<Uuid> {
@@ -74,7 +80,7 @@ pub async fn create(db: impl PgExecutor<'_>, task: &NewTask) -> Result<Uuid> {
         "INSERT INTO tasks (title, description, status, priority, created_by_id, board_id,
                             parent_id, start_date, due_date, completed_at, position)
          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
-                 CASE WHEN $3 = 'done'::task_status THEN now() END,
+                 (SELECT now() FROM statuses WHERE key = $3 AND category = 'done'),
                  COALESCE(
                      (SELECT max(position) + $10 FROM tasks WHERE board_id = $6 AND status = $3),
                      0))
@@ -82,7 +88,7 @@ pub async fn create(db: impl PgExecutor<'_>, task: &NewTask) -> Result<Uuid> {
     )
     .bind(&task.title)
     .bind(&task.description)
-    .bind(task.status)
+    .bind(&task.status)
     .bind(task.priority)
     .bind(task.created_by_id)
     .bind(task.board_id)
@@ -139,7 +145,7 @@ pub async fn on_board(
         "AND t.board_id = $2
          AND ($3::text IS NULL OR u.email = $3)
          AND ($4::task_priority IS NULL OR t.priority = $4)
-         ORDER BY t.status, t.position, t.id
+         ORDER BY st.position, t.position, t.id
          LIMIT $5"
     ))
     .bind(scope)
@@ -251,8 +257,8 @@ pub async fn update(
              start_date = CASE WHEN $7 THEN $8 ELSE start_date END,
              due_date = CASE WHEN $9 THEN $10 ELSE due_date END,
              parent_id = CASE WHEN $11 THEN $12 ELSE parent_id END,
-             completed_at = CASE WHEN COALESCE($5, status) = 'done'
-                                 THEN COALESCE(completed_at, now()) END,
+             completed_at = (SELECT COALESCE(t.completed_at, now()) FROM statuses s
+                             WHERE s.key = COALESCE($5, t.status) AND s.category = 'done'),
              position = CASE WHEN COALESCE($5, status) = status THEN position
                              ELSE COALESCE(
                                  (SELECT max(o.position) + $13 FROM tasks o
@@ -265,7 +271,7 @@ pub async fn update(
     .bind(id)
     .bind(&changes.title)
     .bind(&changes.description)
-    .bind(changes.status)
+    .bind(&changes.status)
     .bind(changes.priority)
     .bind(changes.start_date.is_some())
     .bind(changes.start_date.flatten())
@@ -284,15 +290,15 @@ pub async fn put(
     db: impl PgExecutor<'_>,
     scope: Option<Uuid>,
     id: Uuid,
-    status: TaskStatus,
+    status: &StatusKey,
     position: f64,
 ) -> Result<bool> {
     let result = sqlx::query(
-        "UPDATE tasks
+        "UPDATE tasks t
          SET status = $3,
              position = $4,
-             completed_at = CASE WHEN $3 = 'done'::task_status
-                                 THEN COALESCE(completed_at, now()) END,
+             completed_at = (SELECT COALESCE(t.completed_at, now()) FROM statuses s
+                             WHERE s.key = $3 AND s.category = 'done'),
              updated_at = now()
          WHERE id = $2 AND ($1::uuid IS NULL OR assigned_to_id = $1)",
     )

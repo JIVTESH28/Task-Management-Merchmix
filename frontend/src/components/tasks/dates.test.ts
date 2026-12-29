@@ -8,13 +8,9 @@ test("uses the local calendar day, also just before midnight", () => {
 });
 
 test.each([
-  ["2026-12-28", "overdue"], ["2026-12-29", "soon"], ["2027-01-05", "soon"], ["2027-01-06", null], [null, null],
+  ["2026-12-28", "overdue"], ["2026-12-29", "soon"], ["2027-01-05", "soon"], ["2027-01-06", null],
 ])("marks a due date of %s as %s", (due_date, mark) => {
-  expect(dueMark({ due_date, status: "todo" }, LATE_EVENING)).toBe(mark);
-});
-
-test("a finished task is never overdue", () => {
-  expect(dueMark({ due_date: "2020-01-01", status: "done" }, LATE_EVENING)).toBeNull();
+  expect(dueMark(due_date, LATE_EVENING)).toBe(mark);
 });
 
 test("shows the year only when it differs", () => {

@@ -1,5 +1,3 @@
-import type { Task } from "@/api/types";
-
 const SOON_DAYS = 7;
 
 /** Formats a Date as YYYY-MM-DD in the reader's own time zone. */
@@ -8,12 +6,11 @@ export function localDay(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** Says whether an open task is overdue, or due today or within 7 days. Null when neither applies. */
-export function dueMark({ due_date, status }: Pick<Task, "due_date" | "status">, now = new Date()): "overdue" | "soon" | null {
-  if (!due_date || status === "done") return null;
-  if (due_date < localDay(now)) return "overdue";
+/** Says whether an open task's due date has passed, or is today or within 7 days. Null when neither applies. */
+export function dueMark(due: string, now = new Date()): "overdue" | "soon" | null {
+  if (due < localDay(now)) return "overdue";
   const limit = new Date(now.getFullYear(), now.getMonth(), now.getDate() + SOON_DAYS);
-  return due_date <= localDay(limit) ? "soon" : null;
+  return due <= localDay(limit) ? "soon" : null;
 }
 
 /** Turns YYYY-MM-DD into a short date such as "29 Dec". The year shows only when it is not this year. */

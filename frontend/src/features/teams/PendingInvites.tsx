@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useCancelInvite, useInvites } from "@/api/invites";
 import type { Invite } from "@/api/types";
-import { Button, EmptyState, ErrorState, LoadingState, useSubmit, useToast } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Skeleton, useSubmit, useToast } from "@/components/ui";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { expiryDate } from "./invite";
 import { PersonList, PersonRow } from "./PersonList";
@@ -29,7 +29,7 @@ export function PendingInvites() {
   return (
     <section className={styles.section} aria-label="Pending invites">
       <header className={styles.sectionHeader}><h2>Pending invites</h2></header>
-      {invites.isPending && <LoadingState label="Loading invites" rows={2} />}
+      {invites.isPending && <Skeleton variant="list" label="Loading invites" />}
       {invites.isError && !invites.data && <ErrorState error={invites.error} onRetry={() => void invites.refetch()} />}
       {invites.data?.length === 0 && <EmptyState title="No pending invites" text="People you invite show here until they join." />}
       {invites.data && invites.data.length > 0 && (

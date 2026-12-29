@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAddMembers, usePeople } from "@/api/teams";
 import type { Team, User } from "@/api/types";
-import { Button, Dialog, ErrorState, FormError, LoadingState, useSubmit, useToast } from "@/components/ui";
+import { Button, Dialog, ErrorState, FormError, Skeleton, useSubmit, useToast } from "@/components/ui";
 import { CheckList } from "./CheckList";
 import styles from "./teams.module.css";
 
@@ -24,7 +24,7 @@ export function AddPeopleDialog({ team, members, onClose }: AddPeopleDialogProps
   return (
     <Dialog open onClose={onClose} title={`Add people to ${team.name}`}>
       <div className={styles.dialogBody}>
-        {people.isPending && <LoadingState rows={3} />}
+        {people.isPending && <Skeleton variant="list" label="Loading people" />}
         {people.isError && !people.data && <ErrorState error={people.error} onRetry={() => void people.refetch()} />}
         {people.data && (choices.length > 0
           ? <CheckList legend="People" choices={choices} selected={selected} onChange={setSelected} />

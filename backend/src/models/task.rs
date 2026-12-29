@@ -1,23 +1,12 @@
 //! Task types.
 
 use chrono::{DateTime, NaiveDate, Utc};
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use utoipa::{IntoParams, ToSchema};
 use uuid::Uuid;
 
-use super::{link::TaskLink, user::Role};
-
-/// Progress of a task.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
-#[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "task_status", rename_all = "snake_case")]
-pub enum TaskStatus {
-    Todo,
-    InProgress,
-    InReview,
-    Done,
-}
+use super::{link::TaskLink, present, status::StatusKey, user::Role};
 
 /// Urgency of a task.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, sqlx::Type, ToSchema)]
@@ -37,7 +26,7 @@ pub struct Task {
     pub id: Uuid,
     pub title: String,
     pub description: String,
-    pub status: TaskStatus,
+    pub status: StatusKey,
     pub priority: TaskPriority,
     #[schema(example = "jamesbond@example.com")]
     pub assigned_to: Option<String>,
@@ -60,7 +49,7 @@ pub struct Task {
 pub struct TaskRef {
     pub id: Uuid,
     pub title: String,
-    pub status: TaskStatus,
+    pub status: StatusKey,
     pub assigned_to_name: Option<String>,
     pub due_date: Option<NaiveDate>,
 }
@@ -79,7 +68,7 @@ pub struct TaskDetailResponse {
 pub struct AssignedTask {
     pub id: Uuid,
     pub title: String,
-    pub status: TaskStatus,
+    pub status: StatusKey,
     pub priority: TaskPriority,
     #[schema(example = "jamesbond@example.com")]
     pub assigned_to: String,
@@ -95,7 +84,7 @@ pub struct CreateTaskRequest {
     #[schema(max_length = 5000)]
     pub description: Option<String>,
     pub priority: Option<TaskPriority>,
-    pub status: Option<TaskStatus>,
+    pub status: Option<StatusKey>,
     pub board_id: Option<Uuid>,
     pub parent_id: Option<Uuid>,
     pub start_date: Option<NaiveDate>,
@@ -109,7 +98,7 @@ pub struct UpdateTaskRequest {
     pub title: Option<String>,
     #[schema(max_length = 5000)]
     pub description: Option<String>,
-    pub status: Option<TaskStatus>,
+    pub status: Option<StatusKey>,
     pub priority: Option<TaskPriority>,
     #[serde(default, deserialize_with = "present")]
     #[schema(value_type = Option<NaiveDate>)]
@@ -122,19 +111,10 @@ pub struct UpdateTaskRequest {
     pub parent_id: Option<Option<Uuid>>,
 }
 
-/// Wraps a field that is in the body, so an explicit null differs from a missing field.
-fn present<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
-where
-    D: Deserializer<'de>,
-    T: Deserialize<'de>,
-{
-    Option::deserialize(deserializer).map(Some)
-}
-
 /// Where to put a task: its column and the tasks around it.
 #[derive(Deserialize, ToSchema)]
 pub struct MoveTaskRequest {
-    pub status: TaskStatus,
+    pub status: StatusKey,
     /// The task directly below.
     pub before_id: Option<Uuid>,
     /// The task directly above. It decides when both are given.

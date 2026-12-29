@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useRemoveMember, useTeamMembers } from "@/api/teams";
 import type { Team, User } from "@/api/types";
-import { Button, EmptyState, ErrorState, LoadingState, useSubmit, useToast } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Skeleton, useSubmit, useToast } from "@/components/ui";
 import { AddPeopleDialog } from "./AddPeopleDialog";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { PersonList, PersonRow } from "./PersonList";
@@ -35,7 +35,7 @@ export function TeamMembers({ team }: { team: Team }) {
         <h2>{team.name}</h2>
         <Button disabled={!members.data} onClick={() => setAdding(true)}>Add people</Button>
       </header>
-      {members.isPending && <LoadingState label="Loading people" rows={3} />}
+      {members.isPending && <Skeleton variant="table" label="Loading people" />}
       {members.isError && !members.data && <ErrorState error={members.error} onRetry={() => void members.refetch()} />}
       {members.data?.length === 0 && <EmptyState title="Nobody here yet" text="Add people to start giving them tasks." />}
       {members.data && members.data.length > 0 && (

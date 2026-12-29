@@ -1,5 +1,5 @@
-import type { Board, Priority, Progress } from "@/api/types";
-import { PRIORITY_LABELS, STATUS_LABELS, STATUSES } from "@/components/ui";
+import type { Priority, Progress, StatusInfo } from "@/api/types";
+import { PRIORITY_LABELS } from "@/components/ui";
 
 export interface Bar { label: string; value: number }
 export interface Day { date: string; created: number; completed: number }
@@ -7,9 +7,9 @@ export interface Day { date: string; created: number; completed: number }
 const PRIORITIES: Priority[] = ["high", "medium", "low"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** Lists the task count of each status in workflow order. */
-export const statusBars = (counts: Progress["by_status"]): Bar[] =>
-  STATUSES.map((key) => ({ label: STATUS_LABELS[key], value: counts[key] ?? 0 }));
+/** Lists the task count of each status in board order. */
+export const statusBars = (counts: Progress["by_status"], statuses: StatusInfo[]): Bar[] =>
+  statuses.map(({ key, name }) => ({ label: name, value: counts[key] ?? 0 }));
 
 /** Lists the task count of each priority, highest first. */
 export const priorityBars = (counts: Progress["by_priority"]): Bar[] =>
@@ -31,6 +31,6 @@ export const sumDays = (days: Day[]) => days.reduce(
 export const percent = (completed: number, total: number): number =>
   total ? Math.floor((completed / total) * 100) : 0;
 
-/** Keeps the boards of one team, or all boards when no team is chosen. */
-export const boardsOfTeam = (boards: Board[], teamId: string | null): Board[] =>
-  teamId ? boards.filter((board) => board.team_id === teamId) : boards;
+/** Cuts a long text and ends it with an ellipsis. */
+export const shorten = (text: string, length: number): string =>
+  text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text;

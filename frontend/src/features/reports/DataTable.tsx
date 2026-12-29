@@ -9,8 +9,8 @@ export function DataTable({ caption, head, rows }: DataTableProps) {
       <caption className={styles.hidden}>{caption}</caption>
       <thead><tr>{head.map((name) => <th key={name} scope="col">{name}</th>)}</tr></thead>
       <tbody>
-        {rows.map(([name, ...values]) => (
-          <tr key={name}>
+        {rows.map(([name, ...values], row) => (
+          <tr key={`${name} ${row}`}>
             <th scope="row">{name}</th>
             {values.map((value, index) => <td key={head[index + 1]}>{value}</td>)}
           </tr>

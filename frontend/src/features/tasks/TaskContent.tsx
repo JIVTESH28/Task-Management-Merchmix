@@ -1,3 +1,4 @@
+import { useStatusBook } from "@/api/statuses";
 import { openBlockers } from "@/api/tasks";
 import type { TaskDetail } from "@/api/types";
 import { useSession } from "@/app/session";
@@ -15,12 +16,13 @@ import { TaskRefLink } from "./TaskRefLink";
 export function TaskContent({ detail }: { detail: TaskDetail }) {
   const { task, parent, subtasks, links } = detail;
   const isAdmin = useSession().user?.role === "admin";
-  const blockers = openBlockers(detail);
+  const { isDone } = useStatusBook();
+  const blockers = openBlockers(detail, isDone);
   return (
     <>
       {parent && <p className={styles.parent}>Part of <TaskRefLink task={parent} /></p>}
       {!isAdmin && <h2>{task.title}</h2>}
-      {blockers.length > 0 && task.status !== "done" && (
+      {blockers.length > 0 && !isDone(task.status) && (
         <p className={styles.warning}>
           Blocked by {blockers.length} open {blockers.length === 1 ? "task" : "tasks"}. You can still finish this one.
         </p>

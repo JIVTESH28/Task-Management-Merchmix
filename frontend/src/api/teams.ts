@@ -9,11 +9,16 @@ const PEOPLE = ["teams", "people"];
 /** Builds the cache key of one team's members. */
 const membersKey = (teamId: string) => ["teams", "members", teamId];
 
+/** Returns the answer when all the named fields are lists. Throws ApiError otherwise. */
+export function requireLists<T extends object>(data: T, ...fields: (keyof T)[]): T {
+  if (fields.every((field) => Array.isArray(data[field]))) return data;
+  throw new ApiError(200, "bad_response", "The server sent a list we could not read. Try again.");
+}
+
 /** Fetches a list stored under one field of the answer. Throws ApiError when the field is not a list. */
 export async function fetchList<T>(path: string, field: string, signal: AbortSignal): Promise<T[]> {
-  const data = await request<Record<string, unknown>>("GET", path, undefined, signal);
-  if (!Array.isArray(data[field])) throw new ApiError(200, "bad_response", "The server sent a list we could not read. Try again.");
-  return data[field] as T[];
+  const data = await request<Record<string, T[]>>("GET", path, undefined, signal);
+  return requireLists(data, field)[field];
 }
 
 /** Loads the teams the signed-in user can see. */

@@ -4,6 +4,9 @@ import { taskPage } from "@/api/tasks";
 import { lazyPage } from "./lazyPage";
 
 export const ReportsPage = lazyPage(() => import("@/features/reports/ReportsPage"));
+export const CalendarPage = lazyPage(() => import("@/features/calendar/CalendarPage"));
+export const RoadmapPage = lazyPage(() => import("@/features/roadmap/RoadmapPage"));
+export const PerformancePage = lazyPage(() => import("@/features/reports/PerformancePage"));
 export const TeamsPage = lazyPage(() => import("@/features/teams/TeamsPage"));
 export const AcceptInvitePage = lazyPage(() => import("@/features/invites/AcceptInvitePage"));
 
@@ -11,7 +14,10 @@ export const AcceptInvitePage = lazyPage(() => import("@/features/invites/Accept
 const PRELOAD: Record<string, (client: QueryClient) => void> = {
   "/tasks": (client) => void client.prefetchQuery(taskPage(0)),
   "/boards": (client) => void client.prefetchQuery(boardList),
+  "/calendar": CalendarPage.preload,
+  "/roadmap": RoadmapPage.preload,
   "/progress": ReportsPage.preload,
+  "/performance": PerformancePage.preload,
   "/teams": TeamsPage.preload,
 };
 

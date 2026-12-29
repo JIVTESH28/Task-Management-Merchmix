@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useCreateBoard } from "@/api/boards";
 import { useTeams } from "@/api/teams";
 import { Button, Dialog, Dropdown, Field, FormError, Input, useSubmit } from "@/components/ui";
-import styles from "./NewBoardDialog.module.css";
+import styles from "./dialogs.module.css";
 
 /** The form for a new board. Calls onCreated with its ID. */
 export function NewBoardDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {

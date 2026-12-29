@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 use crate::{
     error::{AppError, AppResult},
-    models::task::{Task, TaskStatus},
+    models::task::Task,
     repositories::boards,
 };
 
@@ -31,7 +31,7 @@ pub async fn check_open_task(
     assignee_id: Option<Uuid>,
 ) -> AppResult<()> {
     match assignee_id {
-        Some(user_id) if task.status != TaskStatus::Done => {
+        Some(user_id) if task.completed_at.is_none() => {
             require_member(connection, user_id, &[task.id]).await
         }
         _ => Ok(()),

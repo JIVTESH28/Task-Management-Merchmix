@@ -49,7 +49,7 @@ async fn insert_tasks(db: &PgPool, places: &[Place; 2], users: [Uuid; 2]) {
     sqlx::query(
         "INSERT INTO tasks (title, board_id, assigned_to_id, status, priority, due_date,
                             created_at, completed_at, created_by_id)
-         SELECT 'Task', board, assignee, status::task_status, priority::task_priority,
+         SELECT 'Task', board, assignee, status, priority::task_priority,
                 (now() AT TIME ZONE 'UTC')::date + due,
                 now() - make_interval(days => created), now() - make_interval(days => completed),
                 $3

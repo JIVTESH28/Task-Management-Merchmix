@@ -6,14 +6,19 @@ import { BoardPage } from "@/features/board/BoardPage";
 import { AllTasksPage } from "@/features/tasks/AllTasksPage";
 import { MyTasksPage } from "@/features/tasks/MyTasksPage";
 import { TaskPanel } from "@/features/tasks/TaskPanel";
+import { TaskHistory } from "@/features/history/TaskHistory";
+import { TimeTracker } from "@/features/time/TimeTracker";
 import { RequireAdmin, RequireUser, StartPage } from "./guards";
 import { NotFoundPage } from "./NotFoundPage";
-import { AcceptInvitePage, ReportsPage, TeamsPage } from "./pages";
+import { AcceptInvitePage, CalendarPage, PerformancePage, ReportsPage, RoadmapPage, TeamsPage } from "./pages";
 import { useSession } from "./session";
 import { Shell } from "./Shell";
 
+/** Adds the time and history of a task to its panel. */
+const taskExtras = (taskId: string) => <><TimeTracker taskId={taskId} /><TaskHistory taskId={taskId} /></>;
+
 /** The task panel route, nested in every page that lists tasks. */
-const taskPanel = <Route path="task/:taskId" element={<TaskPanel />} />;
+const taskPanel = <Route path="task/:taskId" element={<TaskPanel extras={taskExtras} />} />;
 
 /** All routes. Everything on screen, pop-ups included, starts afresh when the user changes. */
 export function App() {
@@ -30,6 +35,9 @@ export function App() {
             <Route path="/my-tasks" element={<MyTasksPage />}>{taskPanel}</Route>
             <Route path="/boards" element={<BoardPage />} />
             <Route path="/boards/:boardId" element={<BoardPage />}>{taskPanel}</Route>
+            <Route path="/calendar" element={<CalendarPage />}>{taskPanel}</Route>
+            <Route path="/roadmap" element={<RoadmapPage />}>{taskPanel}</Route>
+            <Route path="/performance" element={<PerformancePage />}>{taskPanel}</Route>
             <Route path="/progress" element={<ReportsPage />} />
             <Route element={<RequireAdmin />}>
               <Route path="/tasks" element={<AllTasksPage />}>{taskPanel}</Route>

@@ -1,9 +1,16 @@
 import { expect, test as base, type Page, type Request } from "@playwright/test";
-import type { Board, Role, Task, TaskDetail, User } from "../src/api/types";
+import type { Board, Role, StatusInfo, Task, TaskDetail, User } from "../src/api/types";
 
 export const ADMIN: User = { id: "u1", full_name: "Admin", email: "admin@example.com", role: "admin" };
 export const JAMES: User = { id: "u2", full_name: "James Bond", email: "jamesbond@example.com", role: "staff" };
 const BOARD: Board = { id: "b1", team_id: "t1", team_name: "General", name: "General" };
+
+const BUILT_IN: StatusInfo[] = [
+  { key: "todo", name: "To do", category: "todo", position: 1, built_in: true },
+  { key: "in_progress", name: "In progress", category: "active", position: 2, built_in: true },
+  { key: "in_review", name: "In review", category: "active", position: 3, built_in: true },
+  { key: "done", name: "Done", category: "done", position: 4, built_in: true },
+];
 
 /** Builds a task from the contract's type. */
 export const task = (id: string, title: string, fields: Partial<Task> = {}): Task => ({
@@ -23,6 +30,7 @@ type Handler = (request: Request) => Answer | "offline" | Promise<Answer | "offl
 export class FakeApi {
   calls: string[] = [];
   tasks: Task[] = [];
+  statuses = BUILT_IN;
   /** Replaces the answer of a route, keyed like "POST /tasks". */
   override: Record<string, Handler> = {};
 
@@ -56,6 +64,7 @@ export class FakeApi {
       if (!this.role) return refusal(401, "unauthorized", "Sign in to continue.");
       return { body: { access_token: "t", token_type: "Bearer", expires_in_seconds: 900, user: me } };
     }
+    if (key === "GET /statuses") return { body: { statuses: this.statuses } };
     if (key === "GET /notifications") return { body: { notifications: [], unread_count: 0 } };
     if (key === "GET /users") return { body: { users: [ADMIN, JAMES] } };
     if (key === "GET /boards") return { body: { boards: [BOARD] } };

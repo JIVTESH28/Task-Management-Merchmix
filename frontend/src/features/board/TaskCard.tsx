@@ -3,7 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { memo, type KeyboardEventHandler } from "react";
 import { Link } from "react-router";
 import type { Status, Task } from "@/api/types";
-import { Dropdown, Icon, STATUS_OPTIONS } from "@/components/ui";
+import { Dropdown, Icon, type Option } from "@/components/ui";
 import styles from "./Board.module.css";
 import { CardContent } from "./CardContent";
 
@@ -11,6 +11,7 @@ interface Props {
   task: Task;
   /** The filters in the address, kept when a task is opened. */
   search: string;
+  statusOptions: Option<Status>[];
   onStatus: (taskId: string, status: Status) => void;
 }
 
@@ -18,7 +19,7 @@ interface Props {
 const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
 
 /** A card that can be dragged with the mouse or a long press, or with the keyboard through its handle. */
-export const TaskCard = memo(function TaskCard({ task, search, onStatus }: Props) {
+export const TaskCard = memo(function TaskCard({ task, search, statusOptions, onStatus }: Props) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: task.id, data: { status: task.status },
   });
@@ -41,7 +42,7 @@ export const TaskCard = memo(function TaskCard({ task, search, onStatus }: Props
         )}
         status={(
           <div className={styles.status} onMouseDown={stop} onTouchStart={stop}>
-            <Dropdown label={`Status of ${task.title}`} value={task.status} options={STATUS_OPTIONS} onChange={(status) => onStatus(task.id, status)} />
+            <Dropdown label={`Status of ${task.title}`} value={task.status} options={statusOptions} onChange={(status) => onStatus(task.id, status)} />
           </div>
         )}
       />

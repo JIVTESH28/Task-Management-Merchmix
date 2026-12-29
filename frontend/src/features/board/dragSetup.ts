@@ -3,7 +3,6 @@ import {
   type CollisionDetection, type DroppableContainer, type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
 import type { Status } from "@/api/types";
-import { STATUSES } from "@/components/ui";
 
 const COLUMN_PREFIX = "column:";
 
@@ -60,9 +59,11 @@ export const stepWithArrows: KeyboardCoordinateGetter = (event, { context }) => 
     return next && { x: next.left, y: next.top };
   }
 
-  const target = STATUSES[STATUSES.indexOf(status) + side];
-  const column = target && droppableRects.get(columnId(target));
-  if (!column) return undefined;
+  const columns = droppableContainers.getEnabled().filter(isColumn)
+    .flatMap((area) => ({ status: statusOf(area)!, rect: droppableRects.get(area.id) }))
+    .sort((a, b) => (a.rect?.left ?? 0) - (b.rect?.left ?? 0));
+  const { status: target, rect: column } = columns[columns.findIndex((other) => other.status === status) + side] ?? {};
+  if (!target || !column) return undefined;
   const tops = slots(target).map(({ top }) => top);
   const nearest = tops.sort((a, b) => Math.abs(a - collisionRect.top) - Math.abs(b - collisionRect.top))[0];
   return { x: column.left + (column.width - collisionRect.width) / 2, y: nearest ?? column.top + COLUMN_HEADER };

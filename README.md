@@ -8,7 +8,9 @@ Admins create and assign tasks. Staff see only their own. Built with **Rust (Axu
 
 ## Run it
 
-You need Docker. For option B you also need Rust 1.92+, Node 22+ and pnpm.
+You need Docker. For option B you also need Rust 1.92+, pnpm, and Node 22.13+ or 24+ (not 23).
+
+Ports 5433, 6380 and 8080 must be free, plus 3000 (option A) or 5174 (option B).
 
 ```sh
 cp .env.example .env
@@ -27,7 +29,7 @@ Open http://localhost:3000.
 ```sh
 docker compose up -d --wait db redis
 set -a; . ./.env; set +a
-(cd backend && cargo run)
+(cd backend && cargo run --bin taskapp)
 ```
 
 In a second terminal:
@@ -52,6 +54,26 @@ curl -X POST http://localhost:8080/seed/users
 | James Bond | `jamesbond@example.com` | `Bond@12345` |
 
 These are for local use only. The API refuses to start outside development with the sample secrets.
+
+## Optional: demo data for testing
+
+This fills a **separate** database with 5 people, 3 teams and 44 tasks, with history and logged time. It needs Rust. The normal database stays as it is.
+
+```sh
+docker compose up -d --wait db redis
+docker compose exec db createdb -U taskapp taskapp_demo
+set -a; . ./.env; set +a
+export DEMO_DATABASE_URL="${DATABASE_URL%/*}/taskapp_demo"
+(cd backend && cargo run --bin seed_demo)
+```
+
+Start the API on the demo data, with its own cache, instead of the normal one:
+
+```sh
+(cd backend && DATABASE_URL="$DEMO_DATABASE_URL" REDIS_URL="$REDIS_URL/1" cargo run --bin taskapp)
+```
+
+Sign in with the same two users as above.
 
 ## Check the main flow
 
@@ -113,6 +135,14 @@ The first call returned the same tasks with `"hit": false`.
 | Admin assigns 3 of 5 tasks | James Bond sees 3 and is blocked from creating |
 |---|---|
 | ![Admin](docs/screenshots/2-admin-tasks.png) | ![James Bond](docs/screenshots/3-staff-blocked.png) |
+
+### With demo data
+
+| Board | Calendar |
+|---|---|
+| ![Board](docs/screenshots/6-demo-board.png) | ![Calendar](docs/screenshots/7-demo-calendar.png) |
+| **Progress** | **Performance** |
+| ![Progress](docs/screenshots/8-demo-progress.png) | ![Performance](docs/screenshots/9-demo-performance.png) |
 
 ## Tests
 

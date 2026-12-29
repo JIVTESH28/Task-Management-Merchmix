@@ -1,7 +1,6 @@
-.filters { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
-.filters > div { width: 220px; }
-.results { display: grid; gap: var(--space-6); transition: opacity .15s; }
-.results[aria-busy="true"] { opacity: .5; }
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: start; }
+.filters > div { width: 200px; }
+.results { display: grid; gap: var(--space-6); }
 .muted { margin: var(--space-1) 0 0; color: var(--mute); font-size: var(--text-m); }
 .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -25,6 +24,23 @@
 .chartTooltip > div { display: flex; align-items: center; gap: var(--space-2); }
 .chartTooltip i { border-top: 2px solid; }
 
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); align-items: center; }
+.donut { display: block; width: 100%; max-width: 440px; margin: 0 auto; }
+.donut text { fill: var(--ink); font-size: 13px; font-weight: 500; }
+.donut polyline { fill: none; stroke: #8a8a8a; }
+.donut .donutNumber { fill: var(--mute); font-size: 12px; font-weight: 400; }
+.donut .donutTotal { font-size: 24px; font-weight: 600; }
+
+.wideTable { overflow-x: auto; }
+.wideTable table { min-width: 640px; }
+.done { margin: 0; padding: 0; list-style: none; }
+.done li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-4); align-items: center; padding: var(--space-3) 0; border-top: 1px solid var(--line); }
+.done a { font-weight: 500; overflow-wrap: anywhere; }
+.done small { display: block; color: var(--mute); font-size: var(--text-s); }
+.done li > span { font-size: var(--text-m); color: var(--mute); }
+.done li > span[data-late] { color: var(--ink); font-weight: 600; }
+.pager { display: flex; gap: var(--space-4); align-items: center; justify-content: flex-end; font-size: var(--text-m); }
+
 .details { font-size: var(--text-m); }
 .details summary { display: inline-block; padding: var(--space-2) 0; cursor: pointer; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
 .tableScroll { max-height: 280px; margin-top: var(--space-2); overflow: auto; }
@@ -46,7 +62,8 @@
 @media (max-width: 760px) {
   .grid { grid-template-columns: minmax(0, 1fr); }
   .card { padding: var(--space-5); }
-  .filters > div { flex: 1; }
+  .filters > div { flex: 1 1 140px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
   .keyNumbers { gap: var(--space-3); }
   .keyNumber { padding: var(--space-4); }
   .people li { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); }

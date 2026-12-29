@@ -65,6 +65,8 @@ impl AppError {
     fn from_constraint(name: &str) -> Option<Self> {
         Some(match name {
             "tasks_dates_check" => Self::Validation("due_date cannot be before start_date.".into()),
+            "tasks_status_fkey" => Self::Validation("Unknown status.".into()),
+            "statuses_name_idx" => Self::Conflict("A status with this name already exists."),
             "tasks_board_id_fkey" => Self::NotFound("Board not found."),
             "boards_team_id_fkey" => Self::NotFound("Team not found."),
             "boards_team_id_name_key" => {

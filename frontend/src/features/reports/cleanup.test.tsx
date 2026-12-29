@@ -2,9 +2,12 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { EVERYTHING } from "@/api/calendar";
 import { createQueryClient } from "@/app/queryClient";
+import { ScopeFilters } from "@/components/planning/ScopeFilters";
+import { statusList } from "@/api/statuses";
+import { STATUSES } from "@/test/fakes";
 import { ProgressCharts } from "./ProgressCharts";
-import { ReportFilters } from "./ReportFilters";
 
 const observed = new Set<unknown>();
 const listeners: string[] = [];
@@ -53,10 +56,13 @@ it("disconnects every chart's size observer and listener", () => {
     by_status: { todo: 1, in_progress: 0, in_review: 0, done: 0 }, by_priority: { low: 1, medium: 0, high: 0 },
     by_assignee: [], daily: [{ date: "2026-12-29", created: 1, completed: 0 }],
   };
-  const { unmount } = render(<StrictMode><ProgressCharts progress={progress} /></StrictMode>);
+  const client = createQueryClient();
+  client.setQueryData(statusList.queryKey, STATUSES);
+  const { unmount } = render(<StrictMode><QueryClientProvider client={client}><ProgressCharts progress={progress} /></QueryClientProvider></StrictMode>);
   expect(observed.size).toBeGreaterThan(0);
   unmount();
   expect(observed.size).toBe(0);
+  client.clear();
   expect(listeners).toEqual([]);
 });
 
@@ -69,7 +75,7 @@ it("cancels the filters' requests that are still waiting", async () => {
   const client = createQueryClient();
   const { unmount } = render(
     <StrictMode><QueryClientProvider client={client}>
-      <ReportFilters filter={{ teamId: null, boardId: null }} onChange={() => {}} />
+      <ScopeFilters scope={EVERYTHING} onChange={() => {}} />
     </QueryClientProvider></StrictMode>,
   );
   expect(screen.getByRole("button", { name: /^Team/ })).toBeDisabled();

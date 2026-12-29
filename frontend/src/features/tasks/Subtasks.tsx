@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useStatusBook } from "@/api/statuses";
 import { useCreateTask } from "@/api/tasks";
 import type { Task, TaskRef } from "@/api/types";
 import { DueDate } from "@/components/tasks/DueDate";
@@ -8,7 +9,8 @@ import { TaskRefLink } from "./TaskRefLink";
 
 /** The subtasks with a progress bar, and a line to add one. */
 export function Subtasks({ task, subtasks, canAdd }: { task: Task; subtasks: TaskRef[]; canAdd: boolean }) {
-  const done = subtasks.filter(({ status }) => status === "done").length;
+  const { isDone } = useStatusBook();
+  const done = subtasks.filter(({ status }) => isDone(status)).length;
   return (
     <section className={styles.section} aria-label="Subtasks">
       <header>

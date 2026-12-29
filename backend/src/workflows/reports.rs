@@ -1,14 +1,14 @@
 //! Progress reports built from grouped counts.
 
+use std::collections::BTreeMap;
+
 use super::teams::TEAM_NOT_FOUND;
 use crate::{
     error::{AppError, AppResult},
     models::{
-        reports::{
-            AssigneeProgress, DailyProgress, PriorityCounts, ProgressQuery, ProgressReport,
-            StatusCounts,
-        },
-        task::{TaskPriority, TaskStatus},
+        reports::{AssigneeProgress, DailyProgress, PriorityCounts, ProgressQuery, ProgressReport},
+        status::StatusKey,
+        task::TaskPriority,
         user::CurrentUser,
     },
     repositories::{
@@ -62,31 +62,26 @@ fn build(
     daily: Vec<DailyProgress>,
 ) -> ProgressReport {
     let sum = |count: fn(&TaskGroup) -> i64| groups.iter().map(count).sum::<i64>();
-    let by_status = count_statuses(groups);
     let total = sum(|group| group.total);
+    let completed = sum(|group| if group.done { group.total } else { 0 });
     ProgressReport {
         total,
-        completed: by_status.done,
-        completion_percent: percent(by_status.done, total),
+        completed,
+        completion_percent: percent(completed, total),
         overdue: sum(|group| group.overdue),
         due_soon: sum(|group| group.due_soon),
         by_priority: count_priorities(groups),
-        by_status,
+        by_status: count_statuses(groups),
         by_assignee,
         daily,
     }
 }
 
 /// Returns the number of tasks in each status.
-fn count_statuses(groups: &[TaskGroup]) -> StatusCounts {
-    let mut counts = StatusCounts::default();
+fn count_statuses(groups: &[TaskGroup]) -> BTreeMap<StatusKey, i64> {
+    let mut counts = BTreeMap::new();
     for group in groups {
-        *match group.status {
-            TaskStatus::Todo => &mut counts.todo,
-            TaskStatus::InProgress => &mut counts.in_progress,
-            TaskStatus::InReview => &mut counts.in_review,
-            TaskStatus::Done => &mut counts.done,
-        } += group.total;
+        *counts.entry(group.status.clone()).or_default() += group.total;
     }
     counts
 }
@@ -95,7 +90,10 @@ fn count_statuses(groups: &[TaskGroup]) -> StatusCounts {
 fn count_priorities(groups: &[TaskGroup]) -> PriorityCounts {
     let mut counts = PriorityCounts::default();
     for group in groups {
-        *match group.priority {
+        let Some(priority) = group.priority else {
+            continue;
+        };
+        *match priority {
             TaskPriority::Low => &mut counts.low,
             TaskPriority::Medium => &mut counts.medium,
             TaskPriority::High => &mut counts.high,
@@ -125,7 +123,7 @@ mod tests {
     fn no_groups_give_zeros() {
         let report = build(&[], vec![], vec![]);
         assert_eq!((report.total, report.completion_percent), (0, 0));
-        assert_eq!(report.by_status, StatusCounts::default());
+        assert!(report.by_status.is_empty());
         assert_eq!(report.by_priority, PriorityCounts::default());
     }
 }

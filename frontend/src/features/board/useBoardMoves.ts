@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useState } from "react";
 import { boardTasksKey, moveTask, type BoardFilter } from "@/api/boards";
+import { useStatusBook } from "@/api/statuses";
 import { refreshTasks, storeTask } from "@/api/taskCache";
 import type { BoardTasks, Task } from "@/api/types";
 import { useBlockerWarning } from "@/components/tasks/useBlockerWarning";
@@ -17,6 +18,7 @@ export function useBoardMoves(boardId: string, filter: BoardFilter, tasks: Task[
   const client = useQueryClient();
   const showError = useErrorToast();
   const warnAboutBlockers = useBlockerWarning();
+  const { isDone } = useStatusBook();
   const [pending, setPending] = useState<Move[]>([]);
   const { person, priority } = filter;
   const queryKey = useMemo(() => boardTasksKey(boardId, { person, priority }), [boardId, person, priority]);
@@ -34,7 +36,7 @@ export function useBoardMoves(boardId: string, filter: BoardFilter, tasks: Task[
       const before = client.getQueryData<BoardTasks>(key)?.tasks.find(({ id }) => id === task.id);
       client.setQueryData<BoardTasks>(key, (board) => board && { ...board, tasks: applyMove(board.tasks, move) });
       storeTask(client, task);
-      if (task.status === "done" && before?.status !== "done") void warnAboutBlockers(move.taskId);
+      if (isDone(task.status) && !(before && isDone(before.status))) void warnAboutBlockers(move.taskId);
     },
     onError: (error, { move: failed }) => showError("The task was moved back", error, () => move(failed)),
     onSettled: (_task, _error, { move }) => {

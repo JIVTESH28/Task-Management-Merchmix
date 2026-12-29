@@ -6,7 +6,7 @@ export const MY_TASKS = ["tasks", "mine"];
 export const TASK_PAGES = ["tasks", "all"];
 export const BOARDS = ["boards"];
 export const BOARD_TASKS = ["boards", "tasks"];
-const REPORTS = ["reports"];
+export const REPORTS = ["reports"];
 
 /** Builds the cache key of one task's details. */
 export const taskKey = (id: string) => ["tasks", "detail", id];

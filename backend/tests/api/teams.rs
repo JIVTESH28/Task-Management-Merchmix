@@ -37,7 +37,7 @@ async fn insert_task(db: &PgPool, team: &str, user_id: Uuid, status: &str) -> Uu
              RETURNING id
          )
          INSERT INTO tasks (title, status, created_by_id, assigned_to_id, board_id)
-         SELECT 'Task', $3::text::task_status, $2, $2, id FROM board
+         SELECT 'Task', $3, $2, $2, id FROM board
          RETURNING id",
     )
     .bind(team)

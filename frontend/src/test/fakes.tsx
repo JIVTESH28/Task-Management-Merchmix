@@ -1,9 +1,17 @@
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, type QueryClient } from "@tanstack/react-query";
 import { StrictMode, useState, type ReactNode } from "react";
 import { MemoryRouter } from "react-router";
-import type { Session, Task } from "@/api/types";
+import type { Session, StatusInfo, Task } from "@/api/types";
 import { createQueryClient } from "@/app/queryClient";
 import { ToastProvider } from "@/components/ui";
+
+/** The four built-in statuses, as the API returns them. */
+export const STATUSES: StatusInfo[] = [
+  { key: "todo", name: "To do", category: "todo", position: 1, built_in: true },
+  { key: "in_progress", name: "In progress", category: "active", position: 2, built_in: true },
+  { key: "in_review", name: "In review", category: "active", position: 3, built_in: true },
+  { key: "done", name: "Done", category: "done", position: 4, built_in: true },
+];
 
 /** Builds a task with sensible values. `fields` replaces some of them. */
 export const makeTask = (id: string, fields: Partial<Task> = {}): Task => ({
@@ -26,9 +34,9 @@ export const json = (body: unknown, status = 200, headers: Record<string, string
 export const failure = (status: number, code: string, headers?: Record<string, string>) =>
   json({ error: { code, message: `Failed with ${code}` } }, status, headers);
 
-/** Wraps a component in strict mode with the providers most components need. */
-export function Providers({ page, children }: { page?: string; children: ReactNode }) {
-  const [client] = useState(createQueryClient);
+/** Wraps a component in strict mode with the providers most components need. Pass `client` to clear or fill its cache. */
+export function Providers({ page, client: given, children }: { page?: string; client?: QueryClient; children: ReactNode }) {
+  const [client] = useState(() => given ?? createQueryClient());
   return (
     <StrictMode>
       <QueryClientProvider client={client}>

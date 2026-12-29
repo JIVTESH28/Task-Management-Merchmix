@@ -7,10 +7,14 @@ use crate::{
     error::{AppError, AppResult},
     helpers::validation,
     models::{
-        task::{Task, TaskStatus, UpdateTaskRequest},
+        status::StatusKey,
+        task::{Task, UpdateTaskRequest},
         user::CurrentUser,
     },
-    repositories::tasks::{self, TaskChanges},
+    repositories::{
+        history,
+        tasks::{self, TaskChanges},
+    },
     state::AppState,
 };
 
@@ -23,6 +27,7 @@ pub async fn update(
 ) -> AppResult<Task> {
     let changes = clean_changes(request)?;
     let scope = caller.task_scope();
+    let actor_id = caller.id;
     if let Some(staff_id) = scope {
         check_staff_changes(state, id, staff_id, &changes).await?;
     }
@@ -30,7 +35,7 @@ pub async fn update(
     run_to_completion(state, async move {
         let state = owned_state;
         let (task, assignee) =
-            retry_aborted(|| update_in_transaction(&state, scope, id, &changes)).await?;
+            retry_aborted(|| update_in_transaction(&state, scope, actor_id, id, &changes)).await?;
         state.task_cache.invalidate(assignee).await;
         Ok(task)
     })
@@ -41,6 +46,7 @@ pub async fn update(
 async fn update_in_transaction(
     state: &AppState,
     scope: Option<Uuid>,
+    actor_id: Uuid,
     id: Uuid,
     changes: &TaskChanges,
 ) -> AppResult<(Task, Option<Uuid>)> {
@@ -48,9 +54,11 @@ async fn update_in_transaction(
     if let Some(Some(parent_id)) = changes.parent_id {
         hierarchy::check_new_parent(&mut transaction, id, parent_id).await?;
     }
+    let before = history::snapshot(&mut *transaction, &[id]).await?;
     if !tasks::update(&mut *transaction, scope, id, changes).await? {
         return Err(AppError::TASK_NOT_FOUND);
     }
+    history::record_changes(&mut *transaction, actor_id, &before).await?;
     let task = tasks::find(&mut *transaction, scope, id)
         .await?
         .ok_or(AppError::TASK_NOT_FOUND)?;
@@ -92,7 +100,7 @@ fn clean_changes(request: UpdateTaskRequest) -> AppResult<TaskChanges> {
 }
 
 /// Returns changes that touch nothing but the status.
-fn status_only(status: Option<TaskStatus>) -> TaskChanges {
+fn status_only(status: Option<StatusKey>) -> TaskChanges {
     TaskChanges {
         title: None,
         description: None,
@@ -111,7 +119,7 @@ async fn check_staff_changes(
     staff_id: Uuid,
     changes: &TaskChanges,
 ) -> AppResult<()> {
-    if *changes == status_only(changes.status) {
+    if *changes == status_only(changes.status.clone()) {
         return Ok(());
     }
     match tasks::place(&state.db, Some(staff_id), id).await? {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTeams } from "@/api/teams";
 import type { Team } from "@/api/types";
-import { Button, EmptyState, ErrorState, LoadingState, PageHeader } from "@/components/ui";
+import { Button, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 import { CreateTeamDialog } from "./CreateTeamDialog";
 import { InviteDialog } from "./InviteDialog";
 import { PendingInvites } from "./PendingInvites";
@@ -37,7 +37,7 @@ export default function TeamsPage() {
           <Button onClick={() => setDialog("team")}>New team</Button>
           <Button variant="primary" disabled={!teams.data} onClick={() => setDialog("invite")}>Invite person</Button>
         </>} />
-      {teams.isPending && <LoadingState />}
+      {teams.isPending && <Skeleton variant="table" label="Loading teams" />}
       {teams.isError && !teams.data && <ErrorState error={teams.error} onRetry={() => void teams.refetch()} />}
       {teams.data && <TeamBrowser teams={teams.data} selectedId={selectedId} onSelect={setSelectedId} />}
       <PendingInvites />

@@ -22,3 +22,6 @@
 - Happy path passes in Chrome against the real API, with nothing mocked. Attack tests on the finished build: 174 of 178. The four failures are being fixed.
 - UI agent checked subtasks, links, description editing and keyboard drag on the live app. All pass. Skeleton loaders are in.
 - Security fixes confirmed: 178 of 178 attack tests and 12 of 12 outage tests pass. The test runner now resets the shared address counter between cases, and tests that limit separately.
+- Core backend agent finished: 136 Rust tests pass, custom statuses are live. Testing a fresh clone from GitHub, in Docker and locally.
+- Fresh clone of ef9f608 from GitHub: Docker builds and starts, and the assessment flow passes.
+- Core UI agent finished: 151 unit tests and 43 browser tests pass, lint is clean.

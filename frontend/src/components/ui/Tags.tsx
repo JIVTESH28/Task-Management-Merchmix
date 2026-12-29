@@ -1,5 +1,6 @@
+import { useStatusBook } from "@/api/statuses";
 import type { Priority, Status } from "@/api/types";
-import { PRIORITY_LABELS, STATUS_LABELS } from "./labels";
+import { PRIORITY_LABELS } from "./labels";
 import styles from "./Tags.module.css";
 
 /** A pill with the priority. Darker means more urgent. */
@@ -7,7 +8,8 @@ export function PriorityTag({ priority }: { priority: Priority }) {
   return <span className={`${styles.tag} ${styles[priority]}`}>{PRIORITY_LABELS[priority]}</span>;
 }
 
-/** A pill with the status. */
+/** A pill with the name of a status. Finished ones are grey. */
 export function StatusTag({ status }: { status: Status }) {
-  return <span className={`${styles.tag} ${status === "done" ? styles.medium : ""}`}>{STATUS_LABELS[status]}</span>;
+  const { nameOf, isDone } = useStatusBook();
+  return <span className={`${styles.tag} ${isDone(status) ? styles.medium : ""}`}>{nameOf(status)}</span>;
 }

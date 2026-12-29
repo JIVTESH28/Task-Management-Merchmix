@@ -41,3 +41,12 @@
 ## Good to know
 
 - Unit tests need Node 22.22 or 24.15 and later, because of jsdom 31. They fail to start on Node 23.5 but run on 23.11.
+
+## Calendar, roadmap, time, history and performance
+
+- New pages: Calendar, Roadmap and Performance. The task panel has a time tracker and a history. A running timer shows on every page.
+- Progress has donuts beside its bar charts. Performance has a burndown for a team or a person.
+- Status names and order always come from the API. The donut joins the smallest beyond six as "Other". The bars and the table show all.
+- All these queries sit under the `tasks` key, so any saved task change refreshes them.
+- The calendar route leaves out open tasks without dates. The roadmap loads them per board when "Tasks without dates" is opened.
+- `e2e/planning.spec.ts` forces failures. Success against the real API is checked separately.

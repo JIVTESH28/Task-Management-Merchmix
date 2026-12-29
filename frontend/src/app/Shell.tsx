@@ -5,6 +5,7 @@ import type { User } from "@/api/types";
 import { Logo } from "@/components/Logo";
 import { Button, ErrorBoundary, Icon, Skeleton, useSubmit, type IconName } from "@/components/ui";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
+import { RunningTimer } from "@/features/time/RunningTimer";
 import { preloadPage } from "./pages";
 import { useSession } from "./session";
 import styles from "./Shell.module.css";
@@ -13,7 +14,10 @@ const MENU: { to: string; label: string; icon: IconName; adminOnly?: boolean }[]
   { to: "/my-tasks", label: "My tasks", icon: "check" },
   { to: "/tasks", label: "All tasks", icon: "list", adminOnly: true },
   { to: "/boards", label: "Board", icon: "board" },
+  { to: "/calendar", label: "Calendar", icon: "calendar" },
+  { to: "/roadmap", label: "Roadmap", icon: "roadmap" },
   { to: "/progress", label: "Progress", icon: "chart" },
+  { to: "/performance", label: "Performance", icon: "gauge" },
   { to: "/teams", label: "Teams", icon: "people", adminOnly: true },
 ];
 
@@ -35,6 +39,7 @@ export function Shell() {
       </aside>
       <div className={styles.main}>
         <div className={styles.top}><NotificationBell /></div>
+        <RunningTimer />
         <main className={styles.page}>
           <ErrorBoundary resetKey={pathname}>
             <Suspense fallback={<Skeleton variant="cards" label="Loading page" />}><Outlet /></Suspense>

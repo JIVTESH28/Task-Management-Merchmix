@@ -129,7 +129,8 @@ pub async fn has_open_tasks(db: impl PgExecutor<'_>, team_id: Uuid, user_id: Uui
         "SELECT EXISTS (
              SELECT 1 FROM tasks t
              JOIN boards b ON b.id = t.board_id
-             WHERE b.team_id = $1 AND t.assigned_to_id = $2 AND t.status <> 'done'
+             JOIN statuses s ON s.key = t.status
+             WHERE b.team_id = $1 AND t.assigned_to_id = $2 AND s.category <> 'done'
          )",
     )
     .bind(team_id)

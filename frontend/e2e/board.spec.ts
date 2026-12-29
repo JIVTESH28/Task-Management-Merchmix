@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import type { StatusInfo } from "../src/api/types";
 import { expect, refusal, task, test, type FakeApi } from "./fakeApi";
 
 /** Fills the fake API with a small board. */
@@ -97,4 +98,40 @@ test("a task opens at its own address and closes again", async ({ page, open }) 
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(page).toHaveURL(/\/boards\/b1\?priority=high$/);
+});
+
+test("an admin adds, uses, moves and deletes a status", async ({ page, open }) => {
+  const inTest: StatusInfo = { key: "in_test", name: "In test", category: "active", position: 5, built_in: false };
+  const api = await open("/boards/b1", "admin", board);
+  api.override["POST /statuses"] = (request) => {
+    expect(request.postDataJSON()).toEqual({ name: "In test", category: "active" });
+    api.statuses = [...api.statuses.slice(0, 3), inTest, api.statuses[3]];
+    return { status: 201, body: inTest };
+  };
+  await page.getByRole("button", { name: "Add status" }).click();
+  await page.getByLabel("Name").fill("In test");
+  await page.getByRole("dialog").getByRole("button", { name: "Add status" }).dblclick();
+  await expect(page.getByRole("region", { name: "In test" })).toBeVisible();
+  expect(api.count("POST /statuses")).toBe(1);
+  await page.getByRole("button", { name: "Status of First: To do" }).click();
+  await page.getByRole("option", { name: "In test" }).click();
+  await expect(titles(page, "In test")).toHaveText(["First"]);
+
+  await page.getByRole("button", { name: "Edit status In test" }).click();
+  api.override["DELETE /statuses/in_test"] = () => refusal(409, "conflict", "Tasks still use this status.");
+  await page.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toHaveText("Tasks still use this status.");
+  api.override["PATCH /statuses/in_test"] = (request) => {
+    expect(request.postDataJSON()).toEqual({ before_key: "in_review" });
+    api.statuses = [api.statuses[0], api.statuses[1], inTest, api.statuses[2], api.statuses[4]];
+    return { body: inTest };
+  };
+  await page.getByRole("button", { name: "Move left" }).click();
+  await expect(page.getByTestId("board").getByRole("heading", { level: 2 })).toHaveText(["To do", "In progress", "In test", "In review", "Done"]);
+});
+
+test("staff cannot change statuses", async ({ page, open }) => {
+  await open("/boards/b1", "staff", board);
+  await expect(page.getByRole("region", { name: "Done" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Add status|Edit status/ })).toHaveCount(0);
 });

@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { progressQuery } from "@/api/reports";
-import { boardsOfTeam, percent, priorityBars, shortDate, statusBars, sumDays } from "./reportData";
+import { percent, priorityBars, shortDate, shorten, statusBars, sumDays } from "./reportData";
+import { STATUSES } from "@/test/fakes";
 
 describe("report data", () => {
   it("orders statuses by workflow", () => {
-    expect(statusBars({ done: 4, todo: 1, in_review: 3, in_progress: 2 }).map((bar) => bar.value)).toEqual([1, 2, 3, 4]);
+    expect(statusBars({ done: 4, todo: 1, in_review: 3, in_progress: 2 }, STATUSES).map((bar) => bar.value)).toEqual([1, 2, 3, 4]);
   });
   it("orders priorities from high to low", () => {
     expect(priorityBars({ low: 1, medium: 2, high: 3 })).toEqual([
@@ -26,12 +27,9 @@ describe("report data", () => {
     expect(percent(199, 200)).toBe(99);
     expect(percent(0, 0)).toBe(0);
   });
-  it("filters boards by team", () => {
-    const boards = [
-      { id: "b1", team_id: "t1", team_name: "One", name: "A" }, { id: "b2", team_id: "t2", team_name: "Two", name: "B" },
-    ];
-    expect(boardsOfTeam(boards, "t2").map((board) => board.id)).toEqual(["b2"]);
-    expect(boardsOfTeam(boards, null)).toHaveLength(2);
+  it("shortens only long names", () => {
+    expect(shorten("In progress", 11)).toBe("In progress");
+    expect(shorten("Waiting for the client", 12)).toBe("Waiting for…");
   });
   it("sends only the chosen filters", () => {
     expect(progressQuery({ teamId: null, boardId: null })).toBe("");

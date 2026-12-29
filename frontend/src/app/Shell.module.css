@@ -134,16 +134,17 @@
     grid-column: 1 / -1;
     gap: 0;
     padding: 0 var(--space-2) 6px;
+    overflow-x: auto;
     border-bottom: 1px solid var(--line);
   }
 
   .menu a {
-    flex: 1;
+    flex: 1 0 auto;
     flex-direction: column;
     justify-content: center;
     gap: 2px;
     min-height: 50px;
-    padding: 0 2px;
+    padding: 0 6px;
     font-size: 12px;
   }
 

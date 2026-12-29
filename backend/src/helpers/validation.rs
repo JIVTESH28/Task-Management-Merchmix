@@ -12,6 +12,7 @@ pub const MAX_EMAIL_CHARS: usize = 254;
 pub const MIN_NEW_PASSWORD_CHARS: usize = 10;
 pub const MAX_PASSWORD_CHARS: usize = 128;
 pub const MAX_BOARD_NAME_CHARS: usize = 100;
+pub const MAX_STATUS_NAME_CHARS: usize = 40;
 pub const MAX_TITLE_CHARS: usize = 200;
 pub const MAX_DESCRIPTION_CHARS: usize = 5_000;
 pub const MAX_TASKS_PER_ASSIGNMENT: usize = 100;
@@ -116,6 +117,13 @@ pub fn description(value: &str) -> AppResult<String> {
     let description = value.trim();
     check_text("Description", description, MAX_DESCRIPTION_CHARS)?;
     Ok(description.to_owned())
+}
+
+/// Returns the text trimmed, if it is short enough. It may be empty.
+pub fn optional_text(field: &str, value: &str, max_chars: usize) -> AppResult<String> {
+    let text = value.trim();
+    check_text(field, text, max_chars)?;
+    Ok(text.to_owned())
 }
 
 /// Returns the text trimmed, if it is non-empty and short enough.

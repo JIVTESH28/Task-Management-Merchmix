@@ -1,4 +1,4 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useLocation, useNavigate, useParams } from "react-router";
 import { useTaskDetail } from "@/api/tasks";
 import { ErrorState, Icon, Skeleton, useReturnFocus } from "@/components/ui";
@@ -6,8 +6,8 @@ import { DeleteTask } from "./DeleteTask";
 import { TaskContent } from "./TaskContent";
 import styles from "./TaskPanel.module.css";
 
-/** The side panel for the task in the address. Closing it returns to the page underneath. */
-export function TaskPanel() {
+/** The side panel for the task in the address. Closing it returns to the page underneath. `extras` adds more parts below. */
+export function TaskPanel({ extras }: { extras?: (taskId: string) => ReactNode }) {
   const { taskId = "" } = useParams();
   const { search } = useLocation();
   const navigate = useNavigate();
@@ -20,6 +20,7 @@ export function TaskPanel() {
       {error && !data && <ErrorState error={error} onRetry={() => void refetch()} />}
       {!error && !data && <Skeleton variant="panel" label="Loading task" />}
       {data && <TaskContent key={taskId} detail={data} />}
+      {data && extras && <Fragment key={`extras ${taskId}`}>{extras(taskId)}</Fragment>}
     </Panel>
   );
 }

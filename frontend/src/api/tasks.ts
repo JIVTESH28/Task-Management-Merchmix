@@ -100,6 +100,6 @@ export function useRemoveLink(taskId: string) {
   });
 }
 
-/** Lists the unfinished tasks that block this one. */
-export const openBlockers = ({ links }: TaskDetail) =>
-  links.filter(({ relation, task }) => relation === "blocked_by" && task.status !== ("done" satisfies Status)).map(({ task }) => task);
+/** Lists the unfinished tasks that block this one. `isDone` says whether a status counts as done. */
+export const openBlockers = ({ links }: TaskDetail, isDone: (status: Status) => boolean | undefined) =>
+  links.filter(({ relation, task }) => relation === "blocked_by" && isDone(task.status) === false).map(({ task }) => task);

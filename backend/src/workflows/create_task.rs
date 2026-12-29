@@ -5,11 +5,13 @@ use crate::{
     error::{AppError, AppResult},
     helpers::validation,
     models::{
-        task::{CreateTaskRequest, Task, TaskPriority, TaskStatus},
+        status::StatusKey,
+        task::{CreateTaskRequest, Task, TaskPriority},
         user::CurrentUser,
     },
     repositories::{
         boards::GENERAL_BOARD_ID,
+        history,
         tasks::{self, NewTask},
     },
     state::AppState,
@@ -36,7 +38,7 @@ pub async fn create(
         let task = NewTask {
             title: title.clone(),
             description: description.clone(),
-            status: request.status.unwrap_or(TaskStatus::Todo),
+            status: request.status.clone().unwrap_or_else(StatusKey::todo),
             priority: request.priority.unwrap_or(TaskPriority::Medium),
             created_by_id: caller.id,
             board_id,
@@ -45,6 +47,7 @@ pub async fn create(
             due_date: request.due_date,
         };
         let id = tasks::create(&mut *transaction, &task).await?;
+        history::record_created(&mut *transaction, caller.id, id).await?;
         let created = tasks::find(&mut *transaction, None, id)
             .await?
             .ok_or(AppError::TASK_NOT_FOUND)?;

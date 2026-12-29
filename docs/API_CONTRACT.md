@@ -20,7 +20,8 @@ Every error has the same shape:
 | 401 | `invalid_credentials` | Wrong email or password (same message for both) |
 | 401 | `invalid_code` | 2FA code is wrong, expired, used, or out of attempts |
 | 403 | `forbidden` | Role is not allowed |
-| 409 | `conflict` | The name, email or link already exists |
+| 405 | `method_not_allowed` | The route exists, but not for this method |
+| 409 | `conflict` | The name, email or link already exists, or a limit is reached |
 | 404 | `not_found` | Unknown record, or a dev route outside development |
 | 413 | `payload_too_large` | Body over 64 KB |
 | 429 | `rate_limited` | Too many failed logins. Sends `Retry-After` |
@@ -133,7 +134,7 @@ Inspired by Plane (github.com/makeplane/plane). Ideas only: Plane is AGPL-3.0, s
 - Moving: `after_id` is the task directly above and `before_id` the one directly below. With neither, the task goes to the end of the column. The server picks the position and spreads positions out again when the gap gets too small.
 - Every change to a task (edit, move, delete, assign) clears the cache of the affected assignees.
 - Invites last 7 days, work once, and only the token's SHA-256 hash is stored. Passwords are 10 to 128 characters.
-- Login is limited to 10 failed tries per email and IP address in 5 minutes. A good login clears the count. Passwords over 128 characters are rejected before hashing.
+- Login is limited to 10 failed tries per email and IP address in 5 minutes. A good login clears the count. One address can fail at most 50 times in 5 minutes across all emails. People behind one shared address share that limit. Passwords over 128 characters are rejected before hashing.
 
 # Sign-in tokens
 
@@ -220,7 +221,7 @@ Four statuses are always there. Admins can add more, such as "In test" or "Retry
 
 - `Status`: `{ key, name, category, position, built_in }`.
 - `category`: `todo`, `active` or `done`. It cannot be changed later. Built in: `todo` is `todo`, `in_progress` and `in_review` are `active`, `done` is `done`.
-- `key` is made from the name once (`in_test`) and never changes. Names are 1 to 40 characters and unique, ignoring case. At most 12 statuses.
+- `key` is made from the name once (`in_test`) and never changes. Names are 1 to 40 characters and unique, ignoring case. At most 12 statuses. A duplicate name or a 13th status gives 409.
 - Everywhere this contract says a task is done, it means its status has the category `done`.
 - `by_status` in reports has every status key, with 0 where empty. Boards are ordered by status position, then task position.
 - An unknown status in a request gives 400.
