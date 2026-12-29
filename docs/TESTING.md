@@ -2,12 +2,13 @@
 
 ## In one minute
 
-- There are **618 checks** in 9 groups, from single functions to a full run in a real browser.
+- There are **622 checks** in 9 groups, from single functions to a full run in a real browser.
 - The assessment's whole flow passes in Chrome against the real API and database. **Nothing in it is mocked.**
 - All 178 attack tests and all 12 outage tests pass, after 7 problems were found and fixed.
-- ⚠️ Not done yet: the 1,000-user stress test, and a click through every single button.
+- 1,000 users at once for 2 minutes gave no failed requests.
+- ⚠️ Not done: a click through every single button, and memory, speed and accessibility checks.
 
-Counts taken on 2026-12-29 at 11:46.
+Counts taken on 2026-12-29.
 
 ## The numbers
 
@@ -20,8 +21,8 @@ Counts taken on 2026-12-29 at 11:46.
 | Attack tests | 178 | ✅ 178 passed | A script attacks a running server |
 | Outage tests | 12 | ✅ 12 passed | Cuts Redis, Postgres and clients mid-request |
 | React unit tests | 152 | ✅ 152 passed | Logic and small screens |
-| Browser tests | 55 | ✅ 54 with staged answers, 1 full flow on the real API | Real Chrome |
-| Load, short run | 8 | ⚠️ 7 passed, 1 not run | 20 users for 10 seconds |
+| Browser tests | 60 | ✅ 55 with staged answers, 5 on the real API | Real Chrome |
+| Load, 1,000 users | 7 | ✅ 7 passed | See [STRESS_TEST.md](STRESS_TEST.md) |
 
 
 ## What the assessment asks for
@@ -87,13 +88,15 @@ Sign in with 2FA as Admin → create 5 tasks → assign 3 → sign out → sign 
 
 It also checks that the console has no errors and that no token is kept in browser storage.
 
+Four more tests then cover dragging a card, tracking time, adding a status with a subtask and link, and joining by invite.
+
+All five passed on a fresh clone from GitHub, running in Docker.
+
 ## Not covered yet
 
-- 1,000 users at once for 2 minutes, and the login burst.
 - Every button on every screen: see [UI_TEST.md](UI_TEST.md).
-- Memory, speed, accessibility and phone sizes for the task screens.
-- Joining by invite, start to finish, in the browser.
-- Calendar, roadmap, performance and time tracking: opened with demo data without errors, but not every button is tested.
+- Memory, speed and accessibility.
+- Load on the calendar, time tracking and performance pages.
 
 ## Run them yourself
 

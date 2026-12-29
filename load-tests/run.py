@@ -46,11 +46,11 @@ ANALYZE;
 
 
 class ConnectionWatch:
-    """Samples how many Postgres connections the test server uses, once a second."""
+    """Samples how many Postgres connections the test server uses, once a second. The server connects over TCP, the checks do not."""
 
     def __init__(self, seconds):
         """Starts one psql session that repeats the count for the given time."""
-        query = f"SELECT count(*) FROM pg_stat_activity WHERE datname = '{DB_NAME}' AND pid <> pg_backend_pid()"
+        query = f"SELECT count(*) FROM pg_stat_activity WHERE datname = '{DB_NAME}' AND client_addr IS NOT NULL"
         script = f"{query} \\watch interval=1 count={seconds}\n"
         self.process = subprocess.Popen(
             ["docker", "exec", "-i", DB_CONTAINER, "psql", "-U", DB_USER, "-d", DB_NAME, "-qAt"],

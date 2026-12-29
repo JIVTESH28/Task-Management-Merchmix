@@ -25,3 +25,5 @@
 - Core backend agent finished: 136 Rust tests pass, custom statuses are live. Testing a fresh clone from GitHub, in Docker and locally.
 - Fresh clone of ef9f608 from GitHub: Docker builds and starts, and the assessment flow passes.
 - Core UI agent finished: 151 unit tests and 43 browser tests pass, lint is clean.
+- 1,000-user stress test passes. A fresh clone in Docker passes the assessment flow and 5 browser tests.
+- Failed connections in the login burst were traced to Docker's bridge on the Mac.
